@@ -132,7 +132,7 @@ const ManageCategoryPage = () => {
 
         {/* Breadcrumb */}
         <nav className="flex items-center gap-2 text-sm text-slate-500">
-          <Link href="/dashboard/admin" className="transition hover:text-teal-700">
+          <Link href="/dashboard/moderator" className="transition hover:text-teal-700">
             Dashboard
           </Link>
           <ChevronRight className="h-4 w-4 shrink-0" />

@@ -14,8 +14,14 @@ export default function ModeratorManageBookmarksPage() {
       try {
         await deleteBookmark(id).unwrap();
         toast.success("Bookmark deleted");
-      } catch (error: any) {
-        toast.error(error?.data?.message || "Failed to delete");
+      } catch (error: unknown) {
+        const message =
+          typeof error === "object" && error !== null && "data" in error &&
+          typeof error.data === "object" && error.data !== null &&
+          "message" in error.data && typeof error.data.message === "string"
+            ? error.data.message
+            : "Failed to delete";
+        toast.error(message);
       }
     }
   };
@@ -32,7 +38,7 @@ export default function ModeratorManageBookmarksPage() {
         <div className="bg-white rounded-xl shadow-sm overflow-hidden">
           {bookmarks.length === 0 ? <div className="p-8 text-center text-gray-500">No bookmarks found</div> : (
             <div className="divide-y divide-gray-100">
-              {bookmarks.map((b: any) => (
+              {bookmarks.map((b) => (
                 <div key={b.id} className="flex items-center justify-between p-4">
                   <div>
                     <h3 className="font-semibold text-gray-900">{b.itemType} Bookmark</h3>

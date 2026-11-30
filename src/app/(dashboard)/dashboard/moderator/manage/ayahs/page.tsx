@@ -1,7 +1,6 @@
 "use client";
 
 import { useGetAllAyahsQuery } from "@/redux/api/ayahApi";
-import { Book } from "lucide-react";
 
 export default function ModeratorManageAyahsPage() {
   const { data: ayahsData, isLoading } = useGetAllAyahsQuery();
@@ -20,7 +19,7 @@ export default function ModeratorManageAyahsPage() {
         <div className="bg-white rounded-xl shadow-sm overflow-hidden">
           {ayahs.length === 0 ? <div className="p-8 text-center text-gray-500">No ayahs found</div> : (
             <div className="divide-y divide-gray-100">
-              {ayahs.map((a: any) => (
+              {ayahs.map((a) => (
                 <div key={a.id} className="flex items-center justify-between p-4">
                   <div>
                     <h3 className="font-semibold text-gray-900">{a.surahId?.slice(0, 8)}:{a.number}</h3>

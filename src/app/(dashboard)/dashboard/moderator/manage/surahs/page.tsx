@@ -1,7 +1,6 @@
 "use client";
 
 import { useGetAllSurahAdminQuery } from "@/redux/api/surahApi";
-import { Book } from "lucide-react";
 
 export default function ModeratorManageSurahsPage() {
   const { data: surahsData, isLoading } = useGetAllSurahAdminQuery();
@@ -20,7 +19,7 @@ export default function ModeratorManageSurahsPage() {
         <div className="bg-white rounded-xl shadow-sm overflow-hidden">
           {surahs.length === 0 ? <div className="p-8 text-center text-gray-500">No surahs found</div> : (
             <div className="divide-y divide-gray-100">
-              {surahs.map((s: any) => (
+              {surahs.map((s) => (
                 <div key={s.id} className="flex items-center justify-between p-4">
                   <div>
                     <h3 className="font-semibold text-gray-900">{s.english}</h3>

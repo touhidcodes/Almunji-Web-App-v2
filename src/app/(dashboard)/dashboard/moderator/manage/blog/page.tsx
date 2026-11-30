@@ -608,7 +608,7 @@ export default function ManageBlogPage() {
 
         <nav className="flex items-center justify-between border-b border-gray-200 pb-5">
           <Link
-            href="/dashboard/admin"
+            href="/dashboard/moderator"
             className="text-xs font-semibold uppercase tracking-widest text-gray-500 transition hover:text-teal-600"
           >
             Admin Dashboard

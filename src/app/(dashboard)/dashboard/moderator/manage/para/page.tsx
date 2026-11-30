@@ -133,7 +133,7 @@ const ManageParaPage = () => {
         {/* Breadcrumb */}
         <nav className="flex items-center gap-2 text-sm text-slate-500">
           <Link
-            href="/dashboard/admin"
+            href="/dashboard/moderator"
             className="transition hover:text-emerald-700"
           >
             Dashboard
