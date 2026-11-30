@@ -1,6 +1,7 @@
 "use client";
 
 import { Controller, useFormContext } from "react-hook-form";
+import type { ChangeEvent } from "react";
 import { Label } from "../ui/label";
 import { Textarea } from "../ui/textarea";
 import { cn } from "@/lib/utils";
@@ -49,6 +50,17 @@ const FormTextarea = ({
           maxLength !== undefined && value.length > maxLength;
 
         const hasLimitError = isWordLimitExceeded || isCharacterLimitExceeded;
+        const handleChange = (event: ChangeEvent<HTMLTextAreaElement>) => {
+          const nextValue = event.target.value;
+          if (maxWords !== undefined) {
+            const words = nextValue.trim().split(/\s+/).filter(Boolean);
+            if (words.length > maxWords) {
+              field.onChange(words.slice(0, maxWords).join(" "));
+              return;
+            }
+          }
+          field.onChange(nextValue);
+        };
 
         return (
           <div className="w-full space-y-2">
@@ -81,6 +93,7 @@ const FormTextarea = ({
 
             <Textarea
               {...field}
+              onChange={handleChange}
               value={value}
               id={name}
               rows={rows}

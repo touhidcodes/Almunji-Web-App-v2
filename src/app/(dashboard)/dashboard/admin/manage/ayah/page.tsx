@@ -468,25 +468,25 @@ const ManageAyahsPage = () => {
                     rows={4}
                     required
                     className="text-right font-arabic text-2xl leading-loose"
-                  />
+                   maxWords={300} />
 
                   <FormTextarea
                     name="transliteration"
                     label="Transliteration"
                     rows={2}
-                  />
+                   maxWords={300} />
 
                   <FormTextarea
                     name="english"
                     label="English translation"
                     rows={3}
-                  />
+                   maxWords={500} />
 
                   <FormTextarea
                     name="bangla"
                     label="Bangla translation"
                     rows={3}
-                  />
+                   maxWords={500} />
 
                   <footer className="flex flex-col-reverse gap-3 border-t border-gray-100 pt-5 sm:flex-row sm:justify-end">
                     <button

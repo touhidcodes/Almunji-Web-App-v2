@@ -407,7 +407,7 @@ const ManageSurahPage = () => {
                     label="Historical Context"
                     placeholder="Enter historical context..."
                     rows={5}
-                  />
+                   maxWords={2000} />
 
                   <div className="flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:justify-end">
                     <button

@@ -641,13 +641,13 @@ const ManageDictionaryPage = () => {
                         rows={4}
                         placeholder="বাংলা অর্থ লিখুন..."
                         required
-                      />
+                       maxWords={500} />
                       <FormTextarea
                         name="englishMeaning"
                         label="English Meaning"
                         rows={4}
                         placeholder="Enter English meaning..."
-                      />
+                       maxWords={500} />
                     </div>
                   </section>
 
@@ -665,19 +665,19 @@ const ManageDictionaryPage = () => {
                         label="Persian Example"
                         rows={3}
                         placeholder="جمله فارسی را وارد کنید..."
-                      />
+                       maxWords={300} />
                       <FormTextarea
                         name="exampleEN"
                         label="English Example"
                         rows={3}
                         placeholder="Enter the English example..."
-                      />
+                       maxWords={300} />
                       <FormTextarea
                         name="exampleBN"
                         label="Bangla Example"
                         rows={3}
                         placeholder="বাংলা উদাহরণ বাক্য লিখুন..."
-                      />
+                       maxWords={300} />
                     </div>
                   </section>
 

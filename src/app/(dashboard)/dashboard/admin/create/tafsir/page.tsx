@@ -241,7 +241,9 @@ export default function CreateTafsirPage() {
 
         reference: values.reference?.trim() || undefined,
 
-        tags: values.tags?.trim() || undefined,
+        tags: values.tags
+          ? values.tags.split(",").map((tag) => tag.trim()).filter(Boolean)
+          : undefined,
       }).unwrap();
 
       toast.success("Tafsir created successfully.");
@@ -538,14 +540,14 @@ export default function CreateTafsirPage() {
                 label="Bangla Summary"
                 placeholder="Write a short Bangla summary..."
                 rows={5}
-              />
+               maxWords={500} />
 
               <FormTextarea
                 name="summaryEn"
                 label="English Summary"
                 placeholder="Write a short English summary..."
                 rows={5}
-              />
+               maxWords={500} />
             </div>
 
             {/* Detailed Tafsir */}

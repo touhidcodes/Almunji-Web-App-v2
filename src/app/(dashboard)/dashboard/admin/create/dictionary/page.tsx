@@ -224,7 +224,7 @@ const CreateDictionaryPage = () => {
                       rows={4}
                       placeholder="বাংলা অর্থ লিখুন..."
                       required
-                    />
+                     maxWords={500} />
                   </section>
 
                   <section className="space-y-6">
@@ -241,21 +241,21 @@ const CreateDictionaryPage = () => {
                         label="Persian Example"
                         rows={3}
                         placeholder="Enter an example sentence in Persian..."
-                      />
+                       maxWords={300} />
 
                       <FormTextarea
                         name="exampleEN"
                         label="English Example"
                         rows={3}
                         placeholder="Enter the English example..."
-                      />
+                       maxWords={300} />
 
                       <FormTextarea
                         name="exampleBN"
                         label="Bangla Example"
                         rows={3}
                         placeholder="উদাহরণ বাক্য লিখুন..."
-                      />
+                       maxWords={300} />
                     </div>
                   </section>
 

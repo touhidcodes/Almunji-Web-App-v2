@@ -192,18 +192,18 @@ function EditDuaForm({
           rows={4}
           required
           className="text-right text-2xl leading-loose"
-        />
+         maxWords={500} />
 
-        <FormTextarea name="transliteration" label="Transliteration" rows={2} />
+        <FormTextarea name="transliteration" label="Transliteration" rows={2}  maxWords={500} />
 
         <FormTextarea
           name="bangla"
           label="Bangla translation"
           rows={3}
           required
-        />
+         maxWords={500} />
 
-        <FormTextarea name="english" label="English translation" rows={3} />
+        <FormTextarea name="english" label="English translation" rows={3}  maxWords={500} />
 
         <FormInput
           name="reference"

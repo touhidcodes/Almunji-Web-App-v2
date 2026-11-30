@@ -823,6 +823,7 @@ const ManageTafsirsPage = () => {
                     value={formValues.summaryBn}
                     onChange={(value) => updateField("summaryBn", value)}
                     rows={3}
+                    maxWords={500}
                   />
 
                   <FormTextarea
@@ -832,6 +833,7 @@ const ManageTafsirsPage = () => {
                     value={formValues.summaryEn}
                     onChange={(value) => updateField("summaryEn", value)}
                     rows={3}
+                    maxWords={500}
                   />
                 </div>
 
@@ -844,6 +846,7 @@ const ManageTafsirsPage = () => {
                     value={formValues.detailBn}
                     onChange={(value) => updateField("detailBn", value)}
                     rows={6}
+                    maxWords={10000}
                   />
 
                   <FormTextarea
@@ -853,6 +856,7 @@ const ManageTafsirsPage = () => {
                     value={formValues.detailEn}
                     onChange={(value) => updateField("detailEn", value)}
                     rows={6}
+                    maxWords={10000}
                   />
                 </div>
 
@@ -1059,6 +1063,7 @@ type TFormTextareaProps = {
   value: string;
   onChange: (value: string) => void;
   rows: number;
+  maxWords: number;
 };
 
 function FormTextarea({
@@ -1068,7 +1073,13 @@ function FormTextarea({
   value,
   onChange,
   rows,
+  maxWords,
 }: TFormTextareaProps) {
+  const wordCount = value.trim() ? value.trim().split(/\s+/).length : 0;
+  const handleChange = (nextValue: string) => {
+    const words = nextValue.trim().split(/\s+/).filter(Boolean);
+    onChange(words.length > maxWords ? words.slice(0, maxWords).join(" ") : nextValue);
+  };
   return (
     <div className="min-w-0">
       <label
@@ -1081,10 +1092,11 @@ function FormTextarea({
         id={id}
         rows={rows}
         value={value}
-        onChange={(event) => onChange(event.target.value)}
+        onChange={(event) => handleChange(event.target.value)}
         placeholder={placeholder}
         className="w-full resize-y rounded-xl border border-slate-200 px-3 py-2.5 text-sm leading-6 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
       />
+      <p className="mt-1 text-right text-xs text-slate-400">{wordCount}/{maxWords} words</p>
     </div>
   );
 }

@@ -187,7 +187,7 @@ const CreateBlogPage = () => {
                   label="Blog Summary"
                   rows={4}
                   placeholder="Write a concise introduction to your article..."
-                />
+                 maxWords={200} />
               </div>
 
               {/* Article Content */}

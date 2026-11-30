@@ -22,6 +22,8 @@ type TFormSelectProps = {
   required?: boolean;
   disabled?: boolean;
   className?: string;
+  value?: string;
+  onValueChange?: (value: string) => void;
 };
 
 const FormSelect = ({
@@ -32,6 +34,8 @@ const FormSelect = ({
   required,
   disabled = false,
   className,
+  value,
+  onValueChange,
 }: TFormSelectProps) => {
   const { control } = useFormContext();
 
@@ -50,8 +54,10 @@ const FormSelect = ({
 
           <Select
             value={
-              field.value !== undefined && field.value !== null
-                ? String(field.value)
+              value !== undefined
+                ? value
+                : field.value !== undefined && field.value !== null
+                  ? String(field.value)
                 : undefined
             }
             onValueChange={(val) => {
@@ -59,6 +65,7 @@ const FormSelect = ({
                 val === "true" ? true : val === "false" ? false : val;
 
               field.onChange(parsedValue);
+              onValueChange?.(val);
             }}
             disabled={disabled}
           >

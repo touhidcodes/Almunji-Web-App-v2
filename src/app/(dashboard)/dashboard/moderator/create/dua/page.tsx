@@ -324,7 +324,7 @@ const CreateDuaPage = () => {
                       placeholder="Enter the original Arabic supplication..."
                       className="min-h-36 text-right text-xl leading-loose"
                       required
-                    />
+                     maxWords={500} />
                   </section>
 
                   <section className="space-y-6">
@@ -341,7 +341,7 @@ const CreateDuaPage = () => {
                         label="Transliteration"
                         rows={3}
                         placeholder="Enter the transliteration..."
-                      />
+                       maxWords={500} />
 
                       <FormTextarea
                         name="bangla"
@@ -349,14 +349,14 @@ const CreateDuaPage = () => {
                         rows={4}
                         placeholder="বাংলা অনুবাদ লিখুন..."
                         required
-                      />
+                       maxWords={500} />
 
                       <FormTextarea
                         name="english"
                         label="English Translation"
                         rows={4}
                         placeholder="Enter the English translation..."
-                      />
+                       maxWords={500} />
                     </div>
                   </section>
 

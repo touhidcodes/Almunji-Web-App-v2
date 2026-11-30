@@ -331,7 +331,7 @@ const CreateSurahPage: React.FC = () => {
                           label="Historical Context & Significance"
                           rows={6}
                           placeholder="Document the primary context and thematic history..."
-                        />
+                         maxWords={2000} />
                       </div>
                     </div>
 

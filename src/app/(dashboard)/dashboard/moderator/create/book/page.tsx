@@ -521,7 +521,7 @@ const CreateBookPage = () => {
                   label="Description"
                   placeholder="Write a short description about this book..."
                   rows={5}
-                />
+                 maxWords={500} />
 
                 <FeaturedToggle />
               </div>

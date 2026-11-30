@@ -279,7 +279,7 @@ function EditBlogForm({
             label="Blog Summary"
             rows={3}
             placeholder="Write a short introduction..."
-          />
+           maxWords={200} />
         </section>
 
         {/* ARTICLE CONTENT */}

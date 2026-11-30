@@ -38,7 +38,7 @@ export default function ModeratorManageBookmarksPage() {
         <div className="bg-white rounded-xl shadow-sm overflow-hidden">
           {bookmarks.length === 0 ? <div className="p-8 text-center text-gray-500">No bookmarks found</div> : (
             <div className="divide-y divide-gray-100">
-              {bookmarks.map((b) => (
+              {bookmarks.map((b: { id: string; itemType: string; itemId: string }) => (
                 <div key={b.id} className="flex items-center justify-between p-4">
                   <div>
                     <h3 className="font-semibold text-gray-900">{b.itemType} Bookmark</h3>

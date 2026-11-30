@@ -355,7 +355,7 @@ const CreateAyahPage = () => {
                 required
                 disabled={isAyahCreated}
                 className="text-right font-arabic text-2xl leading-loose"
-              />
+               maxWords={300} />
 
               <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
                 <FormTextarea
@@ -364,7 +364,7 @@ const CreateAyahPage = () => {
                   rows={3}
                   placeholder="Enter transliteration..."
                   disabled={isAyahCreated}
-                  maxWords={200}
+                  maxWords={300}
                 />
 
                 <FormTextarea
@@ -373,7 +373,7 @@ const CreateAyahPage = () => {
                   rows={3}
                   placeholder="Enter Bangla translation..."
                   disabled={isAyahCreated}
-                />
+                 maxWords={500} />
               </div>
 
               <FormTextarea
@@ -382,7 +382,7 @@ const CreateAyahPage = () => {
                 rows={4}
                 placeholder="Enter English translation..."
                 disabled={isAyahCreated}
-              />
+               maxWords={500} />
 
               <div className="flex flex-col gap-3 border-t border-gray-100 pt-6 sm:flex-row sm:items-center sm:justify-between">
                 <p className="text-xs text-gray-500">
@@ -453,28 +453,28 @@ const CreateAyahPage = () => {
                   label="Bangla Summary"
                   rows={5}
                   placeholder="সংক্ষিপ্ত তাফসির লিখুন..."
-                />
+                 maxWords={500} />
 
                 <FormTextarea
                   name="summaryEn"
                   label="English Summary"
                   rows={5}
                   placeholder="Enter the English summary..."
-                />
+                 maxWords={500} />
 
                 <FormTextarea
                   name="detailBn"
                   label="Detailed Tafsir (Bangla)"
                   rows={8}
                   placeholder="বিস্তারিত তাফসির লিখুন..."
-                />
+                 maxWords={10000} />
 
                 <FormTextarea
                   name="detailEn"
                   label="Detailed Tafsir (English)"
                   rows={8}
                   placeholder="Enter detailed English Tafsir..."
-                />
+                 maxWords={10000} />
 
                 <FormInput
                   name="scholar"
