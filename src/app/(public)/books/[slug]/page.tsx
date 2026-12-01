@@ -15,6 +15,8 @@ import {
   BookOpen,
   Check,
   ChevronUp,
+  ChevronLeft,
+  ChevronRight,
   List,
   Minus,
   Moon,
@@ -70,9 +72,27 @@ const DEFAULT_SETTINGS: ReaderSettings = {
 const SETTINGS_STORAGE_KEY = "almunji-book-reader-settings";
 
 const readerThemeStyles = {
-  light: { shell: "bg-[#f8fafc] text-slate-800", surface: "bg-white/95", panel: "bg-white", border: "border-slate-200/70", content: "bg-white text-slate-800" },
-  sepia: { shell: "bg-[#efe6d2] text-[#514331]", surface: "bg-[#f8f1e2]/95", panel: "bg-[#f8f1e2]", border: "border-[#d8c7a7]", content: "bg-[#f7efdf] text-[#4b3c2a]" },
-  dark: { shell: "bg-[#0f172a] text-slate-200", surface: "bg-[#111827]/95", panel: "bg-[#111827]", border: "border-slate-700", content: "bg-[#1e293b] text-slate-200" },
+  light: {
+    shell: "bg-[#f8fafc] text-slate-800",
+    surface: "bg-white/95",
+    panel: "bg-white",
+    border: "border-slate-200/70",
+    content: "bg-white text-slate-800",
+  },
+  sepia: {
+    shell: "bg-[#efe6d2] text-[#514331]",
+    surface: "bg-[#f8f1e2]/95",
+    panel: "bg-[#f8f1e2]",
+    border: "border-[#d8c7a7]",
+    content: "bg-[#f7efdf] text-[#4b3c2a]",
+  },
+  dark: {
+    shell: "bg-[#0f172a] text-slate-200",
+    surface: "bg-[#111827]/95",
+    panel: "bg-[#111827]",
+    border: "border-slate-700",
+    content: "bg-[#1e293b] text-slate-200",
+  },
 } satisfies Record<ReaderTheme, Record<string, string>>;
 
 const widthClasses: Record<ReaderWidth, string> = {
@@ -191,6 +211,8 @@ export default function BookReader() {
   const [settingsLoaded, setSettingsLoaded] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [showMobileContents, setShowMobileContents] = useState(false);
+  const [isContentsCollapsed, setIsContentsCollapsed] = useState(false);
+  const [activeSectionId, setActiveSectionId] = useState<string | null>(null);
   const [readingProgress, setReadingProgress] = useState(0);
 
   // ---------------------------------------------------------------------------
@@ -253,6 +275,28 @@ export default function BookReader() {
       ),
     [contentsResponse],
   );
+
+  useEffect(() => {
+    if (contents.length === 0) return;
+
+    const sections = contents
+      .map((content) => document.getElementById(`section-${content.id}`))
+      .filter((section): section is HTMLElement => section !== null);
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((first, second) => first.boundingClientRect.top - second.boundingClientRect.top);
+        const section = visible[0]?.target;
+        if (section?.id) setActiveSectionId(section.id.replace("section-", ""));
+      },
+      { rootMargin: "-18% 0px -65% 0px", threshold: [0, 0.25, 0.6] },
+    );
+
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, [contents]);
 
   // ---------------------------------------------------------------------------
   // Reading progress
@@ -318,6 +362,7 @@ export default function BookReader() {
   // ---------------------------------------------------------------------------
 
   const scrollToSection = useCallback((id: string) => {
+    setActiveSectionId(id);
     document.getElementById(`section-${id}`)?.scrollIntoView({
       behavior: "smooth",
       block: "start",
@@ -393,7 +438,9 @@ export default function BookReader() {
   // ---------------------------------------------------------------------------
 
   return (
-    <div className={`min-h-screen transition-colors duration-300 ${themeStyle.shell}`}>
+    <div
+      className={`min-h-screen transition-colors duration-300 ${themeStyle.shell}`}
+    >
       {/* Reading progress bar */}
       <div className="fixed left-0 right-0 top-0 z-[60] h-1 bg-emerald-100">
         <div
@@ -403,20 +450,11 @@ export default function BookReader() {
       </div>
 
       {/* Reader header */}
-      <header className={`sticky top-1 z-50 border-b backdrop-blur transition-colors duration-300 ${themeStyle.border} ${themeStyle.surface}`}>
+      <header
+        className={`sticky top-1 z-50 border-b backdrop-blur transition-colors duration-300 ${themeStyle.border} ${themeStyle.surface}`}
+      >
         <div className="mx-auto flex h-16 max-w-[1600px] items-center justify-between gap-3 px-4 sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
-            <Link
-              href="/"
-              aria-label="Go to Almunji home"
-              className="mr-1 inline-flex shrink-0 items-center gap-2 rounded-xl px-2 py-1.5 text-sm font-bold tracking-tight text-emerald-700 transition hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-950/50"
-            >
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-700 text-white shadow-sm">
-                <BookOpen size={16} />
-              </span>
-              <span className="hidden sm:inline">Almunji</span>
-            </Link>
-
             <Link
               href="/books"
               aria-label="Back to books"
@@ -467,7 +505,9 @@ export default function BookReader() {
 
         {/* Settings panel */}
         {showSettings && (
-          <div className={`border-t px-4 py-5 transition-colors duration-300 ${themeStyle.border} ${themeStyle.panel}`}>
+          <div
+            className={`border-t px-4 py-5 transition-colors duration-300 ${themeStyle.border} ${themeStyle.panel}`}
+          >
             <div className="mx-auto grid max-w-5xl gap-6 sm:grid-cols-2 lg:grid-cols-4">
               {/* Font size */}
               <div>
@@ -586,18 +626,33 @@ export default function BookReader() {
       </header>
 
       {/* Main reader layout */}
-      <div className="mx-auto grid max-w-[1600px] grid-cols-1 lg:grid-cols-[280px_minmax(0,1fr)]">
+      <div
+        className="mx-auto grid max-w-[1600px] grid-cols-1 lg:grid-cols-[var(--contents-width)_minmax(0,1fr)]"
+        style={{ "--contents-width": isContentsCollapsed ? "76px" : "280px" } as CSSProperties}
+      >
         {/* Desktop table of contents */}
-        <aside className={`hidden border-r lg:sticky lg:top-[68px] lg:block lg:h-[calc(100vh-68px)] lg:overflow-y-auto ${themeStyle.border}`}>
+        <aside
+          className={`hidden border-r lg:sticky lg:top-[68px] lg:block lg:h-[calc(100vh-68px)] lg:overflow-y-auto ${themeStyle.border}`}
+        >
           <div className="p-5">
-            <div className="mb-5 flex items-center gap-2">
-              <List size={18} className="text-emerald-700" />
-              <h2 className="font-semibold">Contents</h2>
+            <div className={`mb-5 flex items-center ${isContentsCollapsed ? "justify-center" : "justify-between"}`}>
+              {!isContentsCollapsed && (
+                <div className="flex items-center gap-2">
+                  <List size={18} className="text-emerald-700" />
+                  <h2 className="font-semibold">Contents</h2>
+                </div>
+              )}
+              <button
+                type="button"
+                onClick={() => setIsContentsCollapsed((previous) => !previous)}
+                aria-label={isContentsCollapsed ? "Expand contents" : "Collapse contents"}
+                className="rounded-lg p-2 text-slate-500 transition hover:bg-emerald-50 hover:text-emerald-700"
+              >
+                {isContentsCollapsed ? <ChevronRight size={18} /> : <ChevronLeft size={18} />}
+              </button>
             </div>
 
-            <p className="mb-4 text-xs text-slate-500">
-              {contents.length} sections
-            </p>
+            {!isContentsCollapsed && <p className="mb-4 text-xs text-slate-500">{contents.length} sections</p>}
 
             {isContentsLoading ? (
               <p className="text-sm text-slate-500">Loading contents...</p>
@@ -614,13 +669,18 @@ export default function BookReader() {
                     key={content.id}
                     type="button"
                     onClick={() => scrollToSection(content.id)}
-                    className="flex w-full items-start gap-3 rounded-lg px-3 py-3 text-left text-sm text-slate-600 transition hover:bg-emerald-50 hover:text-emerald-800 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-emerald-400"
+                    className={`flex w-full items-start gap-3 rounded-lg px-3 py-3 text-left text-sm transition ${
+                      activeSectionId === content.id
+                        ? "bg-emerald-100 font-semibold text-emerald-900 shadow-sm dark:bg-emerald-950/70 dark:text-emerald-300"
+                        : "text-slate-600 hover:bg-emerald-50 hover:text-emerald-800 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-emerald-400"
+                    } ${isContentsCollapsed ? "justify-center" : ""}`}
+                    title={isContentsCollapsed ? content.section : undefined}
                   >
-                    <span className="mt-0.5 text-xs text-slate-400">
+                    <span className={`mt-0.5 text-xs ${activeSectionId === content.id ? "text-emerald-700 dark:text-emerald-300" : "text-slate-400"}`}>
                       {String(index + 1).padStart(2, "0")}
                     </span>
 
-                    <span className="line-clamp-2">{content.section}</span>
+                    {!isContentsCollapsed && <span className="line-clamp-2">{content.section}</span>}
                   </button>
                 ))}
               </nav>
@@ -630,7 +690,9 @@ export default function BookReader() {
 
         {/* Mobile table of contents */}
         {showMobileContents && (
-          <div className={`border-b p-4 lg:hidden ${themeStyle.border} ${themeStyle.panel}`}>
+          <div
+            className={`border-b p-4 lg:hidden ${themeStyle.border} ${themeStyle.panel}`}
+          >
             <div className="mb-3 flex items-center justify-between">
               <h2 className="font-semibold">Table of contents</h2>
 
@@ -655,7 +717,11 @@ export default function BookReader() {
                     key={content.id}
                     type="button"
                     onClick={() => scrollToSection(content.id)}
-                    className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm transition hover:bg-emerald-50 dark:hover:bg-slate-800"
+                    className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm transition ${
+                      activeSectionId === content.id
+                        ? "bg-emerald-100 font-semibold text-emerald-900 dark:bg-emerald-950/70 dark:text-emerald-300"
+                        : "hover:bg-emerald-50 dark:hover:bg-slate-800"
+                    }`}
                   >
                     <span className="text-xs text-slate-400">
                       {String(index + 1).padStart(2, "0")}.
