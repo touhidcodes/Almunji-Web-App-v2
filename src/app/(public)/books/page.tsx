@@ -258,7 +258,7 @@ export default function BooksPage() {
                 }`}
               >
                 <Link
-                  href={`/books/${book.slug}`}
+                  href={`/books/${book.id}`}
                   className={`relative block shrink-0 overflow-hidden bg-emerald-50 ${
                     viewMode === "list"
                       ? "h-56 sm:h-auto sm:w-52"
@@ -295,7 +295,7 @@ export default function BooksPage() {
                     </span>
                   </div>
 
-                  <Link href={`/books/${book.slug}`}>
+                  <Link href={`/books/${book.id}`}>
                     <h3 className="line-clamp-2 text-lg font-bold text-slate-900 transition group-hover:text-emerald-700">
                       {book.name}
                     </h3>
@@ -313,7 +313,7 @@ export default function BooksPage() {
                       </span>
 
                       <Link
-                        href={`/books/${book.slug}`}
+                        href={`/books/${book.id}`}
                         className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-800"
                       >
                         <BookOpen className="h-4 w-4" />

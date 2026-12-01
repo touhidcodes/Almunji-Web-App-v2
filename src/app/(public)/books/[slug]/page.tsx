@@ -24,7 +24,7 @@ import {
 } from "lucide-react";
 
 import {
-  useGetBookBySlugQuery,
+  useGetSingleBookQuery,
   useGetContentsByBookQuery,
 } from "@/redux/api/bookApi";
 
@@ -180,7 +180,7 @@ const parseReaderSettings = (value: string): ReaderSettings => {
 
 export default function BookReader() {
   const params = useParams<{ slug: string }>();
-  const slug = params.slug;
+  const bookId = params.slug;
 
   // ---------------------------------------------------------------------------
   // State
@@ -229,7 +229,7 @@ export default function BookReader() {
     data: bookResponse,
     isLoading: isBookLoading,
     isError: isBookError,
-  } = useGetBookBySlugQuery(slug);
+  } = useGetSingleBookQuery(bookId, { skip: !bookId });
 
   const book = bookResponse?.data;
 
