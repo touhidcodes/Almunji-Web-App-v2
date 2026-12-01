@@ -69,11 +69,11 @@ const DEFAULT_SETTINGS: ReaderSettings = {
 
 const SETTINGS_STORAGE_KEY = "almunji-book-reader-settings";
 
-const themeClasses: Record<ReaderTheme, string> = {
-  light: "bg-white text-slate-800",
-  sepia: "bg-[#f4ecd8] text-[#514331]",
-  dark: "bg-[#1e293b] text-slate-200",
-};
+const readerThemeStyles = {
+  light: { shell: "bg-[#f8fafc] text-slate-800", surface: "bg-white/95", panel: "bg-white", border: "border-slate-200/70", content: "bg-white text-slate-800" },
+  sepia: { shell: "bg-[#efe6d2] text-[#514331]", surface: "bg-[#f8f1e2]/95", panel: "bg-[#f8f1e2]", border: "border-[#d8c7a7]", content: "bg-[#f7efdf] text-[#4b3c2a]" },
+  dark: { shell: "bg-[#0f172a] text-slate-200", surface: "bg-[#111827]/95", panel: "bg-[#111827]", border: "border-slate-700", content: "bg-[#1e293b] text-slate-200" },
+} satisfies Record<ReaderTheme, Record<string, string>>;
 
 const widthClasses: Record<ReaderWidth, string> = {
   narrow: "max-w-2xl",
@@ -337,7 +337,7 @@ export default function BookReader() {
   // Computed styles
   // ---------------------------------------------------------------------------
 
-  const currentThemeClass = themeClasses[settings.theme];
+  const themeStyle = readerThemeStyles[settings.theme];
 
   const readerStyle = {
     "--reader-font-size": `${settings.fontSize}px`,
@@ -393,7 +393,7 @@ export default function BookReader() {
   // ---------------------------------------------------------------------------
 
   return (
-    <div className="min-h-screen bg-white text-slate-800 dark:bg-slate-950 dark:text-slate-200">
+    <div className={`min-h-screen transition-colors duration-300 ${themeStyle.shell}`}>
       {/* Reading progress bar */}
       <div className="fixed left-0 right-0 top-0 z-[60] h-1 bg-emerald-100">
         <div
@@ -403,9 +403,20 @@ export default function BookReader() {
       </div>
 
       {/* Reader header */}
-      <header className="sticky top-1 z-50 border-b border-slate-200/70 bg-white/95 backdrop-blur dark:border-slate-800 dark:bg-slate-900/95">
+      <header className={`sticky top-1 z-50 border-b backdrop-blur transition-colors duration-300 ${themeStyle.border} ${themeStyle.surface}`}>
         <div className="mx-auto flex h-16 max-w-[1600px] items-center justify-between gap-3 px-4 sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
+            <Link
+              href="/"
+              aria-label="Go to Almunji home"
+              className="mr-1 inline-flex shrink-0 items-center gap-2 rounded-xl px-2 py-1.5 text-sm font-bold tracking-tight text-emerald-700 transition hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-950/50"
+            >
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-700 text-white shadow-sm">
+                <BookOpen size={16} />
+              </span>
+              <span className="hidden sm:inline">Almunji</span>
+            </Link>
+
             <Link
               href="/books"
               aria-label="Back to books"
@@ -456,7 +467,7 @@ export default function BookReader() {
 
         {/* Settings panel */}
         {showSettings && (
-          <div className="border-t border-slate-200 bg-white px-4 py-5 dark:border-slate-800 dark:bg-slate-900">
+          <div className={`border-t px-4 py-5 transition-colors duration-300 ${themeStyle.border} ${themeStyle.panel}`}>
             <div className="mx-auto grid max-w-5xl gap-6 sm:grid-cols-2 lg:grid-cols-4">
               {/* Font size */}
               <div>
@@ -531,7 +542,7 @@ export default function BookReader() {
                       updateSettings("width", value);
                     }
                   }}
-                  className="h-9 w-full rounded-lg border border-slate-200 bg-transparent px-3 text-sm outline-none focus:border-emerald-600 dark:border-slate-700"
+                  className={`h-9 w-full rounded-lg border bg-transparent px-3 text-sm outline-none focus:border-emerald-600 ${themeStyle.border}`}
                 >
                   <option value="narrow">Narrow</option>
                   <option value="comfortable">Comfortable</option>
@@ -552,7 +563,7 @@ export default function BookReader() {
                       updateSettings("spacing", value);
                     }
                   }}
-                  className="h-9 w-full rounded-lg border border-slate-200 bg-transparent px-3 text-sm outline-none focus:border-emerald-600 dark:border-slate-700"
+                  className={`h-9 w-full rounded-lg border bg-transparent px-3 text-sm outline-none focus:border-emerald-600 ${themeStyle.border}`}
                 >
                   <option value="compact">Compact</option>
                   <option value="normal">Normal</option>
@@ -577,7 +588,7 @@ export default function BookReader() {
       {/* Main reader layout */}
       <div className="mx-auto grid max-w-[1600px] grid-cols-1 lg:grid-cols-[280px_minmax(0,1fr)]">
         {/* Desktop table of contents */}
-        <aside className="hidden border-r border-slate-200/70 lg:sticky lg:top-[68px] lg:block lg:h-[calc(100vh-68px)] lg:overflow-y-auto dark:border-slate-800">
+        <aside className={`hidden border-r lg:sticky lg:top-[68px] lg:block lg:h-[calc(100vh-68px)] lg:overflow-y-auto ${themeStyle.border}`}>
           <div className="p-5">
             <div className="mb-5 flex items-center gap-2">
               <List size={18} className="text-emerald-700" />
@@ -619,7 +630,7 @@ export default function BookReader() {
 
         {/* Mobile table of contents */}
         {showMobileContents && (
-          <div className="border-b border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 lg:hidden">
+          <div className={`border-b p-4 lg:hidden ${themeStyle.border} ${themeStyle.panel}`}>
             <div className="mb-3 flex items-center justify-between">
               <h2 className="font-semibold">Table of contents</h2>
 
@@ -732,8 +743,9 @@ export default function BookReader() {
                     {/* Rich text content */}
                     <div
                       className={[
-                        "book-reader-content",
-                        currentThemeClass,
+                        "book-reader-content rounded-2xl border p-6 shadow-sm sm:p-8",
+                        themeStyle.content,
+                        themeStyle.border,
                         spacingClasses[settings.spacing],
                       ].join(" ")}
                       style={{
