@@ -21,13 +21,17 @@ export async function getUserInfo(): Promise<UserInfo | null> {
   try {
     const decoded = decodeAccessToken(token);
     if (!decoded?.userId || !decoded.email || !decoded.role) return null;
-    
+
     if (decoded.role === "MODERATOR") {
-      const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:5000/api/v1";
-      const response = await fetch(`${baseUrl.replace(/\/$/, "")}/permission/me`, {
-        headers: { Authorization: `Bearer ${token}` },
-        cache: "no-store",
-      });
+      const baseUrl =
+        process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:5000/api/v1";
+      const response = await fetch(
+        `${baseUrl.replace(/\/$/, "")}/permission/me`,
+        {
+          headers: { Authorization: `Bearer ${token}` },
+          cache: "no-store",
+        },
+      );
       if (!response.ok) return null;
       const payload = await response.json();
       if (!Array.isArray(payload?.data)) return null;
@@ -48,7 +52,7 @@ export async function getUserInfo(): Promise<UserInfo | null> {
         permissions: decoded.permissions,
       };
     }
-    
+
     // Otherwise try to get permissions from cookie
     const permissionsCookie = cookieStore.get("permissions")?.value;
     if (permissionsCookie) {
@@ -64,7 +68,7 @@ export async function getUserInfo(): Promise<UserInfo | null> {
         console.error("Failed to parse permissions cookie:", err);
       }
     }
-    
+
     return {
       userId: decoded.userId,
       email: decoded.email,

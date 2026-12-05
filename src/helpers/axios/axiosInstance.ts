@@ -81,7 +81,8 @@ const createInstance = async (): Promise<AxiosInstance> => {
               await import("@/services/auth.services");
 
             const response = await getNewAccessToken();
-            const newToken = response?.data?.accessToken;
+            const responseData = response?.data as { accessToken?: string } | undefined;
+            const newToken = responseData?.accessToken;
 
             if (!newToken) {
               throw new Error("Unable to retrieve a new access token");

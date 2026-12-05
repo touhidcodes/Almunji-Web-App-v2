@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { Suspense } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   ArrowLeft,
@@ -70,7 +71,7 @@ const getCreatedAyahId = (response: TApiResponse<TAyah>): string | null => {
   return null;
 };
 
-const CreateAyahPage = () => {
+const CreateAyahPageContent = () => {
   const searchParams = useSearchParams();
 
   const [createAyah, { isLoading: isCreatingAyah }] = useCreateAyahMutation();
@@ -562,4 +563,10 @@ const CreateAyahPage = () => {
   );
 };
 
-export default CreateAyahPage;
+export default function CreateAyahPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-gray-50 p-6" />}>
+      <CreateAyahPageContent />
+    </Suspense>
+  );
+}

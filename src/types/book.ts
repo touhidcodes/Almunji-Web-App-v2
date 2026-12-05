@@ -27,6 +27,8 @@ export interface TLibraryBook {
   publishYear: string;
   description: string;
   cover: string;
+  coverImage?: string;
+  isPremium?: boolean;
   badge?: string;
   badgeColor?: string;
   fileSize: string;

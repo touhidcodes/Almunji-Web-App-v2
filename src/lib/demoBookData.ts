@@ -15,7 +15,7 @@ import {
   TrendingUp,
 } from "lucide-react";
 
-export const books: TLibraryBook[] = [
+export const books = [
   {
     id: 1,
     title: "Tafsir Ibn Kathir",
