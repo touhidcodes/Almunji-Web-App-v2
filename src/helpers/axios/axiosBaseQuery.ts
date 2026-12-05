@@ -1,4 +1,7 @@
 import { instance } from "./axiosInstance";
+import type { BaseQueryFn } from "@reduxjs/toolkit/query";
+import type { AxiosError, AxiosRequestConfig } from "axios";
+import type { IMeta } from "@/types";
 
 export const axiosBaseQuery =
   (

@@ -13,6 +13,27 @@ export interface TBook {
   contents?: TBookContent[];
 }
 
+export interface TLibraryBook {
+  id: number;
+  title: string;
+  author: string;
+  category: string;
+  format: "Audio Book" | "Interactive" | "PDF" | "Video";
+  pages: number;
+  downloads: number;
+  rating: number;
+  reviews: number;
+  language: string;
+  publishYear: string;
+  description: string;
+  cover: string;
+  badge?: string;
+  badgeColor?: string;
+  fileSize: string;
+  difficulty: string;
+  readTime: string;
+}
+
 export interface TBookContent {
   id: string;
   bookId: string;
@@ -24,10 +45,14 @@ export interface TBookContent {
   updatedAt: string;
 }
 
+import type { LucideIcon } from "lucide-react";
+
 export interface TBookCategory {
-  id: string;
+  id?: string;
   name: string;
-  isDeleted: boolean;
+  isDeleted?: boolean;
+  count?: number;
+  icon?: LucideIcon;
 }
 
 export interface TCreateBookPayload {

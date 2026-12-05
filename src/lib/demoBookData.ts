@@ -1,4 +1,4 @@
-import { TBook, TBookCategory, TLibraryBook } from "@/types/book";
+import { TBookCategory, TLibraryBook } from "@/types/book";
 import {
   Award,
   BookOpen,
@@ -15,7 +15,7 @@ import {
   TrendingUp,
 } from "lucide-react";
 
-export const books: TBook[] = [
+export const books: TLibraryBook[] = [
   {
     id: 1,
     title: "Tafsir Ibn Kathir",

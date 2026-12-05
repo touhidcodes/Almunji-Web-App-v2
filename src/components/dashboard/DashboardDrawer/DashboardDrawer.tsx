@@ -16,7 +16,7 @@ export default function DashboardDrawer({
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const { data: userData, isLoading } = useGetMeQuery({});
-  const { data: userProfile } = useGetProfileQuery({});
+  const { data: userProfile } = useGetProfileQuery();
   const placeholder =
     "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQUOdfo4lewXJYT_2xPo_Xu2Lj6XPn78X9UJA&s";
 
@@ -86,7 +86,9 @@ export default function DashboardDrawer({
               </Button>
 
               <Avatar>
-                <AvatarImage src={userProfile?.image || placeholder} />
+                <AvatarImage
+                  src={userProfile?.data?.profile?.image || placeholder}
+                />
                 <AvatarFallback>
                   <UserCircle2 className="h-5 w-5" />
                 </AvatarFallback>

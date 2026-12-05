@@ -33,7 +33,7 @@ export const bookmarkApi = baseServerApi.injectEndpoints({
       invalidatesTags: [tagTypes.bookmark],
     }),
     getAllBookmarksAdmin: build.query({
-      query: (arg: Record<string, any>) => ({
+      query: (arg: Record<string, unknown>) => ({
         url: "/bookmark",
         method: "GET",
         params: arg,

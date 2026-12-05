@@ -40,7 +40,7 @@ export const getNewAccessToken = async () => {
   }
   
   const { instance } = await import("@/helpers/axios/axiosInstance");
-  return await instance({
+  return await instance.request({
     url: `${process.env.NEXT_PUBLIC_BASE_URL}/refresh-token`,
     method: "POST",
     headers: { "Content-Type": "application/json" },

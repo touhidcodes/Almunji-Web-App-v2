@@ -1,8 +1,9 @@
 "use server";
 
 import { cookies } from "next/headers";
+import type { Permission } from "@/types/permission";
 
-export const setPermissionsCookie = async (permissions: any[]) => {
+export const setPermissionsCookie = async (permissions: Permission[]) => {
   const cookieStore = await cookies();
   cookieStore.set("permissions", JSON.stringify(permissions), {
     httpOnly: true,
@@ -12,7 +13,7 @@ export const setPermissionsCookie = async (permissions: any[]) => {
   });
 };
 
-export const getPermissionsCookie = async (): Promise<any[]> => {
+export const getPermissionsCookie = async (): Promise<Permission[]> => {
   const cookieStore = await cookies();
   const permissions = cookieStore.get("permissions")?.value;
   
