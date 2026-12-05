@@ -29,19 +29,19 @@ import {
 const UserOverviewPage = () => {
   // Sample data for charts
   const monthlyData = [
-    { month: "Jan", revenue: 4000, users: 240 },
-    { month: "Feb", revenue: 3000, users: 139 },
-    { month: "Mar", revenue: 5000, users: 980 },
-    { month: "Apr", revenue: 4500, users: 390 },
-    { month: "May", revenue: 6000, users: 480 },
-    { month: "Jun", revenue: 5500, users: 380 },
+    { month: "Jan", readings: 18, saved: 7 },
+    { month: "Feb", readings: 24, saved: 11 },
+    { month: "Mar", readings: 31, saved: 14 },
+    { month: "Apr", readings: 28, saved: 17 },
+    { month: "May", readings: 42, saved: 21 },
+    { month: "Jun", readings: 48, saved: 26 },
   ];
 
   const categoryData = [
-    { name: "Technology", value: 400, color: "#8b5cf6" },
-    { name: "Marketing", value: 300, color: "#06b6d4" },
-    { name: "Sales", value: 300, color: "#10b981" },
-    { name: "Support", value: 200, color: "#f59e0b" },
+    { name: "Surahs", value: 24, color: "#059669" },
+    { name: "Duas", value: 12, color: "#0d9488" },
+    { name: "Books", value: 8, color: "#0891b2" },
+    { name: "Tafsir", value: 16, color: "#d97706" },
   ];
 
   type TStatCard = {
@@ -91,8 +91,7 @@ const UserOverviewPage = () => {
                 Overview Dashboard
               </h1>
               <p className="text-gray-600 mt-2">
-                Welcome back! Here&apos;s what&apos;s happening with your
-                business today.
+                A calm space to continue your Quran journey.
               </p>
             </div>
             <div className="flex items-center space-x-4">
@@ -110,31 +109,31 @@ const UserOverviewPage = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
           <StatCard
             icon={DollarSign}
-            title="Total Revenue"
-            value="$54,239"
-            change="+12.5%"
+            title="Ayahs read"
+            value="48"
+            change="+12 this month"
             changeType="positive"
           />
           <StatCard
             icon={Users}
-            title="Active Users"
-            value="2,543"
-            change="+5.2%"
+            title="Saved reflections"
+            value="26"
+            change="+5 this month"
             changeType="positive"
           />
           <StatCard
             icon={ShoppingCart}
-            title="Orders"
-            value="1,423"
-            change="+3.1%"
+            title="Reading streak"
+            value="12 days"
+            change="+3 days"
             changeType="positive"
           />
           <StatCard
             icon={Activity}
-            title="Conversion Rate"
-            value="3.24%"
-            change="-0.4%"
-            changeType="negative"
+            title="Completion"
+            value="68%"
+            change="+8.4%"
+            changeType="positive"
           />
         </div>
 
@@ -143,7 +142,7 @@ const UserOverviewPage = () => {
           {/* Revenue Chart */}
           <div className="bg-white rounded-lg shadow-md p-6 border border-gray-100">
             <h3 className="text-lg font-semibold text-gray-900 mb-4">
-              Revenue Trends
+              Reading activity
             </h3>
             <ResponsiveContainer width="100%" height={300}>
               <LineChart data={monthlyData}>
@@ -159,7 +158,7 @@ const UserOverviewPage = () => {
                 />
                 <Line
                   type="monotone"
-                  dataKey="revenue"
+                  dataKey="readings"
                   stroke="#8b5cf6"
                   strokeWidth={3}
                   dot={{ fill: "#8b5cf6", strokeWidth: 2, r: 4 }}
@@ -171,7 +170,7 @@ const UserOverviewPage = () => {
           {/* User Growth Chart */}
           <div className="bg-white rounded-lg shadow-md p-6 border border-gray-100">
             <h3 className="text-lg font-semibold text-gray-900 mb-4">
-              User Growth
+              Saved moments
             </h3>
             <ResponsiveContainer width="100%" height={300}>
               <BarChart data={monthlyData}>
@@ -185,7 +184,7 @@ const UserOverviewPage = () => {
                     borderRadius: "8px",
                   }}
                 />
-                <Bar dataKey="users" fill="#06b6d4" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="saved" fill="#06b6d4" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -196,7 +195,7 @@ const UserOverviewPage = () => {
           {/* Category Distribution */}
           <div className="bg-white rounded-lg shadow-md p-6 border border-gray-100">
             <h3 className="text-lg font-semibold text-gray-900 mb-4">
-              Category Distribution
+              Your library
             </h3>
             <ResponsiveContainer width="100%" height={200}>
               <PieChart>
@@ -246,10 +245,10 @@ const UserOverviewPage = () => {
                 </div>
                 <div className="flex-1">
                   <p className="text-sm font-medium text-gray-900">
-                    New user registration
+                    Morning reading completed
                   </p>
                   <p className="text-xs text-gray-500">
-                    John Doe registered 5 minutes ago
+                    Surah Ash-Sharh · Ayah 5 saved to your reflections
                   </p>
                 </div>
                 <span className="text-xs text-gray-400">5m ago</span>
@@ -261,10 +260,10 @@ const UserOverviewPage = () => {
                 </div>
                 <div className="flex-1">
                   <p className="text-sm font-medium text-gray-900">
-                    Order completed
+                    Daily recommendation opened
                   </p>
                   <p className="text-xs text-gray-500">
-                    Order #1234 has been shipped
+                    Dua for guidance added to your bookmarks
                   </p>
                 </div>
                 <span className="text-xs text-gray-400">12m ago</span>
@@ -276,10 +275,10 @@ const UserOverviewPage = () => {
                 </div>
                 <div className="flex-1">
                   <p className="text-sm font-medium text-gray-900">
-                    Payment received
+                    Reading streak continued
                   </p>
                   <p className="text-xs text-gray-500">
-                    $2,450 payment from client ABC Corp
+                    You completed your 12th consecutive day
                   </p>
                 </div>
                 <span className="text-xs text-gray-400">1h ago</span>
@@ -291,10 +290,10 @@ const UserOverviewPage = () => {
                 </div>
                 <div className="flex-1">
                   <p className="text-sm font-medium text-gray-900">
-                    Meeting scheduled
+                    Tafsir reflection revisited
                   </p>
                   <p className="text-xs text-gray-500">
-                    Team standup tomorrow at 9:00 AM
+                    Al-Fatiha · Verse 5 read again
                   </p>
                 </div>
                 <span className="text-xs text-gray-400">2h ago</span>

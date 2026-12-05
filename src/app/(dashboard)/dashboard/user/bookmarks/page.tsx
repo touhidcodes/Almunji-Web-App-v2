@@ -413,4 +413,39 @@ const SummaryCard = ({ label, value, icon }: SummaryCardProps) => (
   </div>
 );
 
-export default BookmarkPage;
+const demoBookmarks: BookmarkEntry[] = [
+  {
+    id: "demo-ayah-1",
+    itemId: "demo-ayah-1",
+    itemType: "AYAH",
+    createdAt: "2026-12-01T08:00:00.000Z",
+    title: "Surah Ash-Sharh · Ayah 5",
+    arabic: "فَإِنَّ مَعَ الْعُسْرِ يُسْرًا",
+    transliteration: "Fa-inna ma'a al'usri yusra",
+    bangla: "নিশ্চয়ই কষ্টের সাথে স্বস্তি রয়েছে।",
+    english: "Indeed, with hardship comes ease.",
+    reference: "Surah Ash-Sharh 94:5",
+  },
+  {
+    id: "demo-dua-1",
+    itemId: "demo-dua-1",
+    itemType: "DUA",
+    createdAt: "2026-11-28T08:00:00.000Z",
+    title: "Dua for guidance",
+    arabic: "رَبِّ زِدْنِي عِلْمًا",
+    transliteration: "Rabbi zidni ilma",
+    bangla: "হে আমার রব, আমার জ্ঞান বৃদ্ধি করুন।",
+    english: "My Lord, increase me in knowledge.",
+    reference: "Surah Ta-Ha 20:114",
+  },
+];
+
+export default function UserBookmarksRoute() {
+  return (
+    <BookmarkPage
+      bookmarks={demoBookmarks}
+      onRemove={() => undefined}
+      onOpen={() => undefined}
+    />
+  );
+}
