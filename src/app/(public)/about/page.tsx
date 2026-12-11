@@ -14,6 +14,7 @@ import {
   Sparkles,
   Sprout,
 } from "lucide-react";
+import { useGetAllSurahQuery } from "@/redux/api/surahApi";
 
 const resources = [
   {
@@ -83,6 +84,8 @@ const features = [
 ];
 
 export default function AboutPage() {
+  const { data: surahsData, isLoading: surahsLoading } = useGetAllSurahQuery({});
+
   return (
     <main className="overflow-hidden bg-[#FCFCF8] text-[#193C32]">
       {/* Hero */}
