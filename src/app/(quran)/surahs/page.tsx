@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { Search, X } from "lucide-react";
-import { useGetChaptersQuery } from "@/redux/api/quranApi";
-import { TChapterData } from "@/types/surah";
+import { useGetAllSurahQuery } from "@/redux/api/surahApi";
+import { TSurah } from "@/types/surah";
 import { useRouter } from "next/navigation";
 import Navbar from "@/components/shared/Navbar/Navbar";
 
@@ -11,27 +11,27 @@ const SurahsPage = () => {
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [filterPlace, setFilterPlace] = useState<string>("all");
-  const { data: chaptersData, isLoading, error } = useGetChaptersQuery({});
+  const { data: surahsData, isLoading, error } = useGetAllSurahQuery({});
 
-  // Filter chapters based on search query and place filter
-  const filteredChapters = Array.isArray(chaptersData)
-    ? chaptersData.filter((chapter: TChapterData) => {
+  // Filter surahs based on search query and place filter
+  const filteredSurahs = Array.isArray(surahsData?.data)
+    ? surahsData.data.filter((surah: TSurah) => {
         const query = searchQuery.toLowerCase();
         const matchesSearch =
-          chapter.surahName.toLowerCase().includes(query) ||
-          chapter.surahNameArabic.includes(searchQuery) ||
-          chapter.surahNameTranslation.toLowerCase().includes(query);
+          surah.english?.toLowerCase().includes(query) ||
+          surah.arabic?.toLowerCase().includes(searchQuery) ||
+          surah.bangla?.toLowerCase().includes(query);
 
         const matchesFilter =
           filterPlace === "all" ||
-          chapter.revelationPlace.toLowerCase() === filterPlace.toLowerCase();
+          surah.revelation?.toLowerCase() === filterPlace.toLowerCase();
 
         return matchesSearch && matchesFilter;
       })
     : [];
 
-  const handleSurahClick = (index: number) => {
-    router.push(`/surahs/${index + 1}`);
+  const handleSurahClick = (id: string, chapter: number) => {
+    router.push(`/surahs/${chapter}`);
   };
 
   const clearFilters = () => {
@@ -107,7 +107,7 @@ const SurahsPage = () => {
     );
   }
 
-  if (error) {
+  if (error || !surahsData) {
     return (
       <div className="min-h-screen bg-dotted">
         <div className="max-w-7xl mx-auto p-6">
@@ -198,16 +198,16 @@ const SurahsPage = () => {
 
         {/* Results Count */}
         <div className="mb-4 text-gray-600 text-sm text-center">
-          Showing {filteredChapters.length} Surahs
+          Showing {filteredSurahs.length} Surahs
         </div>
 
         {/* Surah Grid */}
-        {filteredChapters.length > 0 ? (
+        {filteredSurahs.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
-            {filteredChapters.map((chapter: TChapterData, index: number) => (
+            {filteredSurahs.map((surah: TSurah, index: number) => (
               <div
-                key={index}
-                onClick={() => handleSurahClick(index)}
+                key={surah.id}
+                onClick={() => handleSurahClick(surah.id, surah.chapter)}
                 className="relative bg-white rounded-xl p-6 shadow-sm hover:shadow-lg transition-all cursor-pointer border border-gray-200 hover:border-teal-500 group overflow-hidden"
               >
                 {/* Decorative Corner */}
@@ -216,22 +216,22 @@ const SurahsPage = () => {
                 {/* Top Section */}
                 <div className="flex justify-between items-start mb-4">
                   <div className="flex items-center justify-center w-12 h-12 rounded-full bg-linear-to-br from-teal-500 to-teal-600 text-white font-bold text-lg shadow-md">
-                    {index + 1}
+                    {surah.chapter}
                   </div>
                   <div className="text-right">
                     <div className="flex items-center justify-end gap-2 mb-2">
                       <span className="text-sm font-medium text-gray-600">
-                        {chapter.totalAyah} verses
+                        {surah.totalAyah} verses
                       </span>
                     </div>
                     <span
                       className={`inline-block px-3 py-1 rounded-full text-xs font-semibold ${
-                        chapter.revelationPlace.toLowerCase() === "mecca"
+                        surah.revelation?.toLowerCase() === "mecca"
                           ? "bg-amber-100 text-amber-700 border border-amber-200"
                           : "bg-emerald-100 text-emerald-700 border border-emerald-200"
                       }`}
                     >
-                      {chapter.revelationPlace}
+                      {surah.revelation}
                     </span>
                   </div>
                 </div>
@@ -239,16 +239,16 @@ const SurahsPage = () => {
                 {/* Surah Names */}
                 <div className="space-y-1">
                   <h3 className="text-xl font-bold text-gray-800 group-hover:text-teal-600 transition-colors">
-                    {chapter.surahName}
+                    {surah.english}
                   </h3>
                   <p
                     className="text-3xl font-amiri text-gray-700 leading-loose text-right"
                     dir="rtl"
                   >
-                    {chapter.surahNameArabic}
+                    {surah.arabic}
                   </p>
                   <p className="text-sm text-gray-500 italic">
-                    {chapter.surahNameTranslation}
+                    {surah.bangla}
                   </p>
                 </div>
 

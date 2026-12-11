@@ -1,7 +1,7 @@
 "use client";
 
 import { Skeleton } from "@/components/ui/skeleton";
-import { useGetChapterVersesQuery } from "@/redux/api/quranApi";
+import { useGetSingleSurahQuery } from "@/redux/api/surahApi";
 import { useGetAyahsAndTafsirBySurahQuery } from "@/redux/api/ayahApi";
 import { TAyahWithTafsir } from "@/types/tafsir";
 import { useParams, useRouter } from "next/navigation";
@@ -73,24 +73,25 @@ const QuranChapterDisplay: React.FC = () => {
   const router = useRouter();
   const surahId = parseInt(params.id as string);
   
-  // Fetch data from Quran API (for basic surah info)
-  const { data: quranData, isLoading: quranLoading } = useGetChapterVersesQuery(surahId);
+  // Fetch surah details from server API
+  const { data: surahData, isLoading: surahLoading, error: surahError } = useGetSingleSurahQuery(surahId.toString());
   
   // Fetch ayahs with tafsir from server API
-  const { data: ayahsData, isLoading: ayahsLoading, error } = useGetAyahsAndTafsirBySurahQuery(surahId.toString());
+  const { data: ayahsData, isLoading: ayahsLoading, error: ayahsError } = useGetAyahsAndTafsirBySurahQuery(surahId.toString());
   
-  const isLoading = quranLoading || ayahsLoading;
+  const isLoading = surahLoading || ayahsLoading;
   
   const allAyahs = ayahsData?.data || [];
   
-  const surahName = quranData?.surahName || allAyahs[0]?.surah?.english || "Surah";
-  const surahNameArabic = quranData?.surahNameArabic || allAyahs[0]?.surah?.arabic || "";
-  const surahNameTranslation = quranData?.surahNameTranslation || allAyahs[0]?.surah?.bangla || "";
-  const revelationPlace = quranData?.revelationPlace || "Mecca";
-  const totalAyah = quranData?.totalAyah || allAyahs.length;
+  const surah = surahData?.data;
+  const surahName = surah?.english || "Surah";
+  const surahNameArabic = surah?.arabic || "";
+  const surahNameTranslation = surah?.bangla || "";
+  const revelationPlace = surah?.revelation || "Mecca";
+  const totalAyah = surah?.totalAyah || allAyahs.length;
   
   // Handle empty data state
-  if (!isLoading && !quranData && !ayahsData) {
+  if (!isLoading && !surah && !ayahsData) {
     return (
       <div className="min-h-screen relative">
         <Navbar />
@@ -117,7 +118,7 @@ const QuranChapterDisplay: React.FC = () => {
     );
   }
   
-  if (error) {
+  if (surahError || ayahsError) {
     return (
       <div className="min-h-screen relative">
         <Navbar />
