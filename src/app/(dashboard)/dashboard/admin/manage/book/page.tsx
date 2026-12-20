@@ -1030,7 +1030,6 @@ function EditBookModal({
                         <RichTextEditor
                           name={textPath}
                           label={`Section ${contentIndex || fieldIndex + 1} Content`}
-                          required
                           placeholder="Start writing this section..."
                           minHeight={300}
                         />
