@@ -46,6 +46,8 @@ const getErrorMessage = (error: unknown, fallback: string): string => {
 const ManageAyahsPage = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedSurah, setSelectedSurah] = useState("");
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(10);
   const [editingAyah, setEditingAyah] = useState<TAyahWithRelations | null>(
     null,
   );
@@ -58,6 +60,8 @@ const ManageAyahsPage = () => {
   const { data: ayahsData, isLoading: isLoadingAyahs } = useGetAllAyahsQuery({
     searchTerm: debouncedSearchTerm,
     surahId: selectedSurah || undefined,
+    page,
+    limit,
   });
 
   const { data: surahsData } = useGetAllSurahQuery({});
@@ -69,6 +73,8 @@ const ManageAyahsPage = () => {
     useSoftDeleteAyahMutation();
 
   const ayahs = (ayahsData?.data ?? []) as TAyahWithRelations[];
+  const totalRecords = ayahsData?.meta?.total || 0;
+  const totalPages = ayahsData?.meta?.totalPages || 1;
   const surahs = surahsData?.data ?? [];
   const paras = parasData?.data ?? [];
 
@@ -265,9 +271,23 @@ const ManageAyahsPage = () => {
               Ayah Records
             </h2>
 
-            <span className="text-xs text-gray-500">
-              {isLoadingAyahs ? "Loading..." : `${ayahs.length} records`}
-            </span>
+            <div className="flex items-center gap-3">
+              <span className="text-xs text-gray-500">
+                {isLoadingAyahs ? "Loading..." : `${ayahs.length} of ${totalRecords} records`}
+              </span>
+              <select
+                value={limit}
+                onChange={(e) => {
+                  setLimit(Number(e.target.value));
+                  setPage(1);
+                }}
+                className="rounded-lg border border-gray-200 bg-white px-2 py-1 text-xs text-gray-700 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
+              >
+                <option value={10}>10 per page</option>
+                <option value={25}>25 per page</option>
+                <option value={100}>100 per page</option>
+              </select>
+            </div>
           </div>
 
           {isLoadingAyahs ? (
@@ -386,6 +406,31 @@ const ManageAyahsPage = () => {
                   ))}
                 </tbody>
               </table>
+            </div>
+          )}
+
+          {/* Pagination */}
+          {totalPages > 1 && (
+            <div className="flex items-center justify-between border-t border-gray-200 px-4 py-3 sm:px-5">
+              <span className="text-xs text-gray-500">
+                Page {page} of {totalPages}
+              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => setPage(Math.max(1, page - 1))}
+                  disabled={page === 1}
+                  className="rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-medium text-gray-600 transition hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  Previous
+                </button>
+                <button
+                  onClick={() => setPage(Math.min(totalPages, page + 1))}
+                  disabled={page === totalPages}
+                  className="rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-medium text-gray-600 transition hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  Next
+                </button>
+              </div>
             </div>
           )}
         </section>

@@ -16,7 +16,7 @@ export const paraApi = baseServerApi.injectEndpoints({
     // Public: get all paras
     getAllPara: build.query<TApiResponse<TPara[]>, TParaQueryParams | void>({
       query: (arg) => ({
-        url: "/para",
+        url: "/para/all",
         method: "GET",
         params: arg,
       }),
