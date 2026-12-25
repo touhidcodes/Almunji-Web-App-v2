@@ -1,281 +1,160 @@
 "use client";
 
-import { useState } from "react";
-import { Search, X } from "lucide-react";
+import Navbar from "@/components/shared/Navbar/Navbar";
+import { Input } from "@/components/ui/input";
 import { useGetAllSurahQuery } from "@/redux/api/surahApi";
 import { TSurah } from "@/types/surah";
-import { useRouter } from "next/navigation";
-import Navbar from "@/components/shared/Navbar/Navbar";
+import { ArrowUpRight, BookOpenText, MapPin, Search, X } from "lucide-react";
+import Link from "next/link";
+import { useMemo, useState } from "react";
 
-const SurahsPage = () => {
-  const router = useRouter();
-  const [searchQuery, setSearchQuery] = useState<string>("");
-  const [filterPlace, setFilterPlace] = useState<string>("all");
-  const { data: surahsData, isLoading, error } = useGetAllSurahQuery({});
+type RevelationFilter = "all" | "meccan" | "medinan";
 
-  // Filter surahs based on search query and place filter
-  const filteredSurahs = Array.isArray(surahsData?.data)
-    ? surahsData.data.filter((surah: TSurah) => {
-        const query = searchQuery.toLowerCase();
-        const matchesSearch =
-          surah.english?.toLowerCase().includes(query) ||
-          surah.arabic?.toLowerCase().includes(searchQuery) ||
-          surah.bangla?.toLowerCase().includes(query);
+const revelationKind = (value: string): Exclude<RevelationFilter, "all"> =>
+  value.toLowerCase().startsWith("mec") ? "meccan" : "medinan";
 
-        const matchesFilter =
-          filterPlace === "all" ||
-          surah.revelation?.toLowerCase() === filterPlace.toLowerCase();
-
-        return matchesSearch && matchesFilter;
-      })
-    : [];
-
-  const handleSurahClick = (id: string, chapter: number) => {
-    router.push(`/surahs/${chapter}`);
-  };
-
-  const clearFilters = () => {
-    setSearchQuery("");
-    setFilterPlace("all");
-  };
-
-  const hasActiveFilters = searchQuery !== "" || filterPlace !== "all";
-
-  // Skeleton Loader Component
-  const SkeletonCard = () => (
-    <div className="relative bg-white rounded-xl p-6 shadow-sm border border-gray-200 animate-pulse">
-      <div className="flex justify-between items-start mb-3">
-        <div className="h-8 w-12 bg-gray-200 rounded"></div>
-        <div className="text-right">
-          <div className="h-4 w-16 bg-gray-200 rounded mb-2"></div>
-          <div className="h-3 w-12 bg-gray-200 rounded"></div>
-        </div>
+const SurahCard = ({ surah }: { surah: TSurah }) => (
+  <Link
+    href={`/surahs/${surah.chapter}`}
+    className="group relative overflow-hidden rounded-2xl border border-emerald-950/10 bg-white p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-emerald-700/30 hover:shadow-xl hover:shadow-emerald-950/8"
+  >
+    <div className="absolute -right-12 -top-12 size-32 rounded-full bg-emerald-100/60 transition-transform duration-500 group-hover:scale-125" />
+    <div className="relative flex items-start gap-4">
+      <div className="grid size-12 shrink-0 place-items-center rounded-xl bg-emerald-50 font-bold text-emerald-800 ring-1 ring-emerald-800/10 transition group-hover:bg-emerald-800 group-hover:text-white">
+        {surah.chapter}
       </div>
-      <div className="mb-4">
-        <div className="h-6 w-32 bg-gray-200 rounded mb-2"></div>
-        <div className="h-8 w-full bg-gray-200 rounded mb-2"></div>
-        <div className="h-4 w-40 bg-gray-200 rounded"></div>
+      <div className="min-w-0 flex-1">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <h2 className="truncate text-lg font-bold text-slate-900 transition group-hover:text-emerald-800">{surah.english}</h2>
+            {surah.bangla && <p className="mt-0.5 truncate text-sm text-slate-500">{surah.bangla}</p>}
+          </div>
+          <ArrowUpRight className="size-4 shrink-0 text-slate-300 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-emerald-700" />
+        </div>
+        <p className="mt-5 text-right font-arabic text-3xl leading-loose text-slate-800" dir="rtl">{surah.arabic}</p>
+        <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs font-medium text-slate-500">
+          <span>{surah.totalAyah} ayahs</span>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-50 px-2.5 py-1">
+            <MapPin className="size-3" /> {surah.revelation}
+          </span>
+        </div>
       </div>
     </div>
+  </Link>
+);
+
+const SurahsPage = () => {
+  const [searchQuery, setSearchQuery] = useState("");
+  const [filter, setFilter] = useState<RevelationFilter>("all");
+  const { data, isLoading, error, refetch } = useGetAllSurahQuery();
+
+  const surahs = useMemo(() => data?.data ?? [], [data?.data]);
+  const filteredSurahs = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+
+    return surahs.filter((surah) => {
+      const matchesQuery =
+        !query ||
+        surah.english.toLowerCase().includes(query) ||
+        surah.arabic.includes(searchQuery.trim()) ||
+        surah.bangla?.toLowerCase().includes(query) ||
+        String(surah.chapter) === query;
+      const matchesRevelation = filter === "all" || revelationKind(surah.revelation) === filter;
+      return matchesQuery && matchesRevelation;
+    });
+  }, [filter, searchQuery, surahs]);
+
+  const counts = useMemo(
+    () => ({
+      all: surahs.length,
+      meccan: surahs.filter((surah) => revelationKind(surah.revelation) === "meccan").length,
+      medinan: surahs.filter((surah) => revelationKind(surah.revelation) === "medinan").length,
+    }),
+    [surahs],
   );
 
-  if (isLoading) {
-    return (
-      <div className="min-h-screen relative">
-        <Navbar />
-        {/* BG dotted */}
-        <div className="absolute inset-0 -z-10 h-full w-full bg-white bg-[radial-gradient(#d7dae0_1.5px,transparent_1px)] [bg-size:16px_16px]">
-          <div className="absolute left-0 right-0 top-0 -z-10 m-auto h-[310px] w-[310px] rounded-full bg-teal-600 opacity-20 blur-[100px]"></div>
-        </div>
-
-        <div className="max-w-7xl mx-auto p-6">
-          {/* Header */}
-          <div className="text-center mb-8">
-            <h1 className="text-4xl font-bold text-gray-800 mb-2">
-              Start the Journey of Enlightenment
-            </h1>
-          </div>
-
-          {/* Search */}
-          <div className="flex justify-center mb-6">
-            <div className="relative w-full sm:w-96">
-              <input
-                type="text"
-                placeholder="What do you want to read?"
-                disabled
-                className="w-full pl-4 pr-12 py-3 rounded-full border border-gray-200 bg-white"
-              />
-              <Search className="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
-            </div>
-          </div>
-
-          {/* Filter Buttons Skeleton */}
-          <div className="flex justify-center gap-3 mb-6">
-            <div className="h-10 w-24 bg-white rounded-full animate-pulse"></div>
-            <div className="h-10 w-24 bg-white rounded-full animate-pulse"></div>
-            <div className="h-10 w-24 bg-white rounded-full animate-pulse"></div>
-          </div>
-
-          {/* Skeleton Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mb-8">
-            {[...Array(12)].map((_, i) => (
-              <SkeletonCard key={i} />
-            ))}
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (error || !surahsData) {
-    return (
-      <div className="min-h-screen bg-dotted">
-        <div className="max-w-7xl mx-auto p-6">
-          <div className="flex items-center justify-center h-96">
-            <div className="text-center bg-white rounded-xl p-8 shadow-md">
-              <p className="text-red-600 mb-2 font-semibold">
-                Error loading Surahs
-              </p>
-              <p className="text-gray-600 text-sm">Please try again later</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="relative min-h-screen">
+    <div className="min-h-screen bg-[#f7f8f4]">
       <Navbar />
-      {/* BG dotted */}
-      <div className="absolute inset-0 -z-10 h-full w-full bg-white bg-[radial-gradient(#d7dae0_1.5px,transparent_1px)] [bg-size:16px_16px]">
-        <div className="absolute left-0 right-0 top-0 -z-10 m-auto h-[310px] w-[310px] rounded-full bg-teal-600 opacity-20 blur-[100px]"></div>
-      </div>
-      <div className="max-w-7xl mx-auto p-6">
-        {/* Header */}
-        <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold text-gray-800 mb-2">
-            Start the Journey of Enlightenment
+
+      <section className="relative isolate overflow-hidden bg-[#073f35] text-white">
+        <div className="absolute inset-0 -z-10 opacity-20 [background-image:radial-gradient(circle_at_center,white_1px,transparent_1px)] [background-size:24px_24px]" />
+        <div className="absolute left-1/2 top-0 -z-10 h-72 w-[44rem] -translate-x-1/2 rounded-full bg-emerald-400/20 blur-3xl" />
+        <div className="mx-auto max-w-7xl px-4 py-16 text-center sm:px-6 sm:py-20">
+          <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/8 px-4 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-emerald-100">
+            <BookOpenText className="size-4" /> Read · Reflect · Understand
+          </span>
+          <h1 className="mx-auto mt-6 max-w-3xl text-4xl font-bold tracking-tight sm:text-5xl">
+            The Noble Quran with translation and tafsir
           </h1>
-        </div>
+          <p className="mx-auto mt-4 max-w-2xl text-base leading-7 text-emerald-100/80 sm:text-lg">
+            Explore every Surah using Quran text and commentary served directly by Almunji.
+          </p>
 
-        {/* Search */}
-        <div className="flex justify-center mb-6">
-          <div className="relative w-full sm:w-96">
-            <input
-              type="text"
-              placeholder="What do you want to read?"
+          <div className="relative mx-auto mt-8 max-w-xl">
+            <Search className="absolute left-4 top-1/2 size-5 -translate-y-1/2 text-slate-400" />
+            <Input
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-4 pr-12 py-3 rounded-full border border-gray-200 bg-white focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent shadow-sm"
+              onChange={(event) => setSearchQuery(event.target.value)}
+              placeholder="Search by Surah name, Arabic, Bangla, or number"
+              className="h-14 rounded-2xl border-white/15 bg-white pl-12 pr-12 text-base text-slate-900 shadow-2xl placeholder:text-slate-400 focus-visible:ring-emerald-300"
             />
-            <Search className="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
-          </div>
-        </div>
-
-        {/* Filter Buttons */}
-        <div className="flex justify-center gap-3 mb-6 flex-wrap">
-          <button
-            onClick={() => setFilterPlace("all")}
-            className={`px-6 py-2 rounded-full font-medium transition-all ${
-              filterPlace === "all"
-                ? "bg-teal-500 text-white shadow-md"
-                : "bg-white text-gray-700 hover:bg-gray-50 border border-gray-200"
-            }`}
-          >
-            All Surahs
-          </button>
-          <button
-            onClick={() => setFilterPlace("mecca")}
-            className={`px-6 py-2 rounded-full font-medium transition-all ${
-              filterPlace === "mecca"
-                ? "bg-teal-500 text-white shadow-md"
-                : "bg-white text-gray-700 hover:bg-gray-50 border border-gray-200"
-            }`}
-          >
-            Mecca
-          </button>
-          <button
-            onClick={() => setFilterPlace("madina")}
-            className={`px-6 py-2 rounded-full font-medium transition-all ${
-              filterPlace === "madina"
-                ? "bg-teal-500 text-white shadow-md"
-                : "bg-white text-gray-700 hover:bg-gray-50 border border-gray-200"
-            }`}
-          >
-            Madina
-          </button>
-          {hasActiveFilters && (
-            <button
-              onClick={clearFilters}
-              className="px-6 py-2 rounded-full font-medium bg-red-50 text-red-600 hover:bg-red-100 border border-red-200 transition-all flex items-center gap-2"
-            >
-              <X className="w-4 h-4" />
-              Clear Filters
-            </button>
-          )}
-        </div>
-
-        {/* Results Count */}
-        <div className="mb-4 text-gray-600 text-sm text-center">
-          Showing {filteredSurahs.length} Surahs
-        </div>
-
-        {/* Surah Grid */}
-        {filteredSurahs.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
-            {filteredSurahs.map((surah: TSurah, index: number) => (
-              <div
-                key={surah.id}
-                onClick={() => handleSurahClick(surah.id, surah.chapter)}
-                className="relative bg-white rounded-xl p-6 shadow-sm hover:shadow-lg transition-all cursor-pointer border border-gray-200 hover:border-teal-500 group overflow-hidden"
-              >
-                {/* Decorative Corner */}
-                <div className="absolute top-0 right-0 w-20 h-20 bg-linear-to-bl from-teal-50 to-transparent rounded-bl-full opacity-0 group-hover:opacity-100 transition-opacity"></div>
-
-                {/* Top Section */}
-                <div className="flex justify-between items-start mb-4">
-                  <div className="flex items-center justify-center w-12 h-12 rounded-full bg-linear-to-br from-teal-500 to-teal-600 text-white font-bold text-lg shadow-md">
-                    {surah.chapter}
-                  </div>
-                  <div className="text-right">
-                    <div className="flex items-center justify-end gap-2 mb-2">
-                      <span className="text-sm font-medium text-gray-600">
-                        {surah.totalAyah} verses
-                      </span>
-                    </div>
-                    <span
-                      className={`inline-block px-3 py-1 rounded-full text-xs font-semibold ${
-                        surah.revelation?.toLowerCase() === "mecca"
-                          ? "bg-amber-100 text-amber-700 border border-amber-200"
-                          : "bg-emerald-100 text-emerald-700 border border-emerald-200"
-                      }`}
-                    >
-                      {surah.revelation}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Surah Names */}
-                <div className="space-y-1">
-                  <h3 className="text-xl font-bold text-gray-800 group-hover:text-teal-600 transition-colors">
-                    {surah.english}
-                  </h3>
-                  <p
-                    className="text-3xl font-amiri text-gray-700 leading-loose text-right"
-                    dir="rtl"
-                  >
-                    {surah.arabic}
-                  </p>
-                  <p className="text-sm text-gray-500 italic">
-                    {surah.bangla}
-                  </p>
-                </div>
-
-                {/* Bottom Accent Line */}
-                <div className="absolute bottom-0 left-0 right-0 h-1 bg-linear-to-r from-teal-500 to-teal-400 transform scale-x-0 group-hover:scale-x-100 transition-transform origin-left"></div>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div className="text-center py-12 bg-white rounded-xl shadow-sm">
-            <div className="text-gray-400 mb-2">
-              <Search className="w-16 h-16 mx-auto" />
-            </div>
-            <p className="text-gray-600 font-medium">
-              No Surahs found matching your search
-            </p>
-            {hasActiveFilters && (
-              <button
-                onClick={clearFilters}
-                className="mt-4 px-6 py-2 bg-teal-500 text-white rounded-full hover:bg-teal-600 transition-colors"
-              >
-                Clear Filters
+            {searchQuery && (
+              <button aria-label="Clear search" onClick={() => setSearchQuery("")} className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700">
+                <X className="size-5" />
               </button>
             )}
           </div>
+        </div>
+      </section>
+
+      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
+        <div className="mb-7 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <div className="flex flex-wrap gap-2">
+            {(["all", "meccan", "medinan"] as const).map((value) => (
+              <button
+                key={value}
+                onClick={() => setFilter(value)}
+                className={`rounded-full px-4 py-2 text-sm font-semibold capitalize transition ${
+                  filter === value
+                    ? "bg-emerald-800 text-white shadow-sm"
+                    : "border border-emerald-950/10 bg-white text-slate-600 hover:border-emerald-700/30 hover:text-emerald-800"
+                }`}
+              >
+                {value === "all" ? "All Surahs" : value} <span className="ml-1 opacity-65">{counts[value]}</span>
+              </button>
+            ))}
+          </div>
+          <p className="text-sm text-slate-500">
+            Showing <strong className="text-slate-800">{filteredSurahs.length}</strong> of {surahs.length} Surahs
+          </p>
+        </div>
+
+        {isLoading ? (
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {Array.from({ length: 12 }).map((_, index) => (
+              <div key={index} className="h-52 animate-pulse rounded-2xl border border-slate-200 bg-white" />
+            ))}
+          </div>
+        ) : error ? (
+          <div className="rounded-3xl border border-red-200 bg-white px-6 py-16 text-center">
+            <p className="font-semibold text-red-700">The Surah list could not be loaded.</p>
+            <p className="mt-2 text-sm text-slate-500">Please check the Almunji server connection and try again.</p>
+            <button onClick={() => refetch()} className="mt-5 rounded-xl bg-emerald-800 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700">Try again</button>
+          </div>
+        ) : filteredSurahs.length > 0 ? (
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {filteredSurahs.map((surah) => <SurahCard key={surah.id} surah={surah} />)}
+          </div>
+        ) : (
+          <div className="rounded-3xl border border-emerald-950/10 bg-white px-6 py-16 text-center">
+            <Search className="mx-auto mb-4 size-12 text-slate-300" />
+            <h2 className="text-lg font-semibold">No Surahs found</h2>
+            <p className="mt-1 text-sm text-slate-500">Try another name, number, or revelation filter.</p>
+            <button onClick={() => { setSearchQuery(""); setFilter("all"); }} className="mt-5 text-sm font-semibold text-emerald-700 hover:text-emerald-900">Clear filters</button>
+          </div>
         )}
-      </div>
+      </main>
     </div>
   );
 };
