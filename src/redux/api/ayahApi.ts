@@ -1,4 +1,4 @@
-import { TApiResponse } from "@/types/api";
+import { TApiResponse, TPaginatedResponse } from "@/types/api";
 import {
   TAyah,
   TAyahListQueryParams,
@@ -14,7 +14,7 @@ export const ayahApi = baseServerApi.injectEndpoints({
   endpoints: (build) => ({
     // Get all Ayahs with filtering and pagination
     getAllAyahs: build.query<
-      TApiResponse<TAyah[]>,
+      TPaginatedResponse<TAyah>,
       TAyahListQueryParams | void
     >({
       query: (params) => ({
@@ -27,7 +27,7 @@ export const ayahApi = baseServerApi.injectEndpoints({
 
     // Get Ayahs with Tafsir, filtering, sorting, and pagination
     getAyahsWithTafsir: build.query<
-      TApiResponse<TAyah[]>,
+      TPaginatedResponse<TAyah>,
       TAyahsWithTafsirQueryParams | void
     >({
       query: (params) => ({

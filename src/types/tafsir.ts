@@ -49,6 +49,20 @@ export type TAyahWithTafsir = Pick<
   TAyah,
   "id" | "number" | "arabic" | "transliteration" | "bangla" | "english"
 > & {
+  surah?: {
+    id?: string;
+    chapter?: number;
+    arabic?: string;
+    english?: string;
+    bangla?: string | null;
+  } | null;
+  para?: {
+    id?: string;
+    number?: number;
+    arabic?: string;
+    english?: string | null;
+    bangla?: string | null;
+  } | null;
   tafsir?: TTafsir | null;
 };
 
