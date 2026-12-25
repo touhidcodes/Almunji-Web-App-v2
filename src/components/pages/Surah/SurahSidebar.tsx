@@ -1,267 +1,143 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
-import { useRouter, usePathname } from "next/navigation";
-import { Search, ChevronLeft, ChevronRight, BookOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
-import { TChapterData } from "@/types/surah";
+import { TSurah } from "@/types/surah";
+import { BookOpenText, ChevronLeft, ChevronRight, Search } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { useMemo, useState } from "react";
 
-interface SurahSidebarProps {
-  chapters: TChapterData[];
+type SurahSidebarProps = {
+  surahs: TSurah[];
+  isLoading: boolean;
   isOpen: boolean;
-  onToggle: () => void;
-  isLoading?: boolean;
   isCollapsed: boolean;
+  onToggle: () => void;
   onCollapse: () => void;
-}
+};
 
-const SurahSidebar: React.FC<SurahSidebarProps> = ({
-  chapters,
-  isOpen,
-  onToggle,
+const SurahSidebar = ({
+  surahs,
   isLoading,
+  isOpen,
   isCollapsed,
+  onToggle,
   onCollapse,
-}) => {
+}: SurahSidebarProps) => {
   const router = useRouter();
   const pathname = usePathname();
   const [searchQuery, setSearchQuery] = useState("");
+  const currentChapter = Number(pathname.split("/")[2]);
 
-  // Get current surah ID from pathname
-  const currentSurahId =
-    pathname.startsWith("/surahs/") || pathname.startsWith("/surah/")
-      ? parseInt(pathname.split("/")[2])
-      : null;
+  const filteredSurahs = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+    if (!query) return surahs;
 
-  // Filter chapters based on search
-  const filteredChapters = useMemo(() => {
-    if (!searchQuery.trim() || !Array.isArray(chapters)) return chapters;
-
-    const query = searchQuery.toLowerCase();
-    return chapters.filter(
-      (chapter) =>
-        chapter.surahName?.toLowerCase().includes(query) ||
-        chapter.surahNameArabic?.includes(searchQuery) ||
-        chapter.surahNameTranslation?.toLowerCase().includes(query)
+    return surahs.filter(
+      (surah) =>
+        surah.english.toLowerCase().includes(query) ||
+        surah.arabic.includes(searchQuery.trim()) ||
+        surah.bangla?.toLowerCase().includes(query) ||
+        String(surah.chapter) === query,
     );
-  }, [chapters, searchQuery]);
+  }, [searchQuery, surahs]);
 
-  const handleSurahClick = (chapterId: number) => {
-    router.push(`/surahs/${chapterId}`);
+  const openSurah = (chapter: number) => {
+    router.push(`/surahs/${chapter}`);
+    if (window.innerWidth < 1024) onToggle();
   };
-
-  // Skeleton Loader
-  const SkeletonItem = () => (
-    <div className="p-3 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 animate-pulse">
-      <div className="flex items-center gap-3">
-        <div className="w-10 h-10 bg-gray-200 dark:bg-gray-700 rounded-lg"></div>
-        <div className="flex-1 space-y-2">
-          <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-3/4"></div>
-          <div className="h-3 bg-gray-200 dark:bg-gray-700 rounded w-1/2"></div>
-        </div>
-      </div>
-    </div>
-  );
 
   return (
     <>
-      {/* Mobile Overlay */}
       {isOpen && (
-        <div
-          className="fixed inset-0 bg-black/50 z-40 lg:hidden"
+        <button
+          aria-label="Close Surah navigation"
+          className="fixed inset-0 z-40 bg-slate-950/45 backdrop-blur-xs lg:hidden"
           onClick={onToggle}
         />
       )}
 
-      {/* Sidebar */}
       <aside
         className={cn(
-          "fixed lg:sticky top-0 left-0 h-screen z-50 lg:z-20",
-          "bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700",
-          "transition-all duration-300 ease-in-out",
-          "flex flex-col",
+          "fixed inset-y-0 left-0 z-50 flex flex-col border-r border-emerald-900/10 bg-[#fbfdf9] shadow-2xl transition-all duration-300 lg:sticky lg:z-20 lg:shadow-none dark:border-white/10 dark:bg-slate-950",
           isCollapsed ? "w-20" : "w-80",
-          isOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
+          isOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0",
         )}
       >
-        {/* Sidebar Header */}
-        <div className="sticky top-0 z-10 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
-          <div className="p-4">
-            {!isCollapsed ? (
-              <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <BookOpen className="w-5 h-5 text-teal-600 dark:text-teal-400" />
-                    <h2 className="font-bold text-gray-900 dark:text-white">
-                      Surahs
-                    </h2>
-                  </div>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={onCollapse}
-                    className="h-8 w-8 p-0 hidden lg:flex"
-                  >
-                    <ChevronLeft className="h-4 w-4" />
-                  </Button>
-                </div>
-
-                {/* Search Bar */}
-                <div className="relative">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-                  <Input
-                    type="text"
-                    placeholder="Search surah..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    className="pl-9 h-10 bg-gray-50 dark:bg-gray-900 border-gray-200 dark:border-gray-700"
-                  />
-                </div>
-
-                {/* Results Count */}
-                {searchQuery && (
-                  <p className="text-xs text-gray-500 dark:text-gray-400">
-                    {filteredChapters?.length || 0} surah(s) found
-                  </p>
-                )}
-              </div>
-            ) : (
-              <div className="flex flex-col items-center gap-3">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={onCollapse}
-                  className="h-8 w-8 p-0"
-                >
-                  <ChevronRight className="h-4 w-4" />
-                </Button>
-                <div className="w-10 h-10 rounded-lg bg-teal-50 dark:bg-teal-950 flex items-center justify-center">
-                  <BookOpen className="w-5 h-5 text-teal-600 dark:text-teal-400" />
-                </div>
-              </div>
+        <div className="border-b border-emerald-900/10 p-4 dark:border-white/10">
+          <div className={cn("flex items-center", isCollapsed ? "justify-center" : "justify-between")}>
+            {!isCollapsed && (
+              <button onClick={() => router.push("/surahs")} className="flex items-center gap-3 text-left">
+                <span className="grid size-10 place-items-center rounded-xl bg-emerald-800 text-white shadow-sm">
+                  <BookOpenText className="size-5" />
+                </span>
+                <span>
+                  <span className="block font-semibold text-slate-900 dark:text-white">The Noble Quran</span>
+                  <span className="block text-xs text-slate-500 dark:text-slate-400">{surahs.length || 114} Surahs</span>
+                </span>
+              </button>
             )}
+            <Button variant="ghost" size="icon" onClick={onCollapse} aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}>
+              {isCollapsed ? <ChevronRight className="size-4" /> : <ChevronLeft className="size-4" />}
+            </Button>
           </div>
+
+          {!isCollapsed && (
+            <div className="relative mt-4">
+              <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
+              <Input
+                value={searchQuery}
+                onChange={(event) => setSearchQuery(event.target.value)}
+                placeholder="Search name or number"
+                className="h-10 rounded-xl border-emerald-900/10 bg-white pl-9 dark:bg-slate-900"
+              />
+            </div>
+          )}
         </div>
 
-        {/* Surah List */}
         <ScrollArea className="flex-1">
-          <div className={cn("p-4 space-y-2", isCollapsed && "px-2")}>
-            {isLoading ? (
-              <>
-                {[...Array(10)].map((_, i) => (
-                  <SkeletonItem key={i} />
-                ))}
-              </>
-            ) : filteredChapters && filteredChapters.length > 0 ? (
-              filteredChapters.map((surah, index) => {
-                const isActive = currentSurahId === index + 1;
+          <div className={cn("space-y-1.5 p-3", isCollapsed && "px-2")}>
+            {isLoading
+              ? Array.from({ length: 10 }).map((_, index) => (
+                  <div key={index} className="h-16 animate-pulse rounded-xl bg-slate-200/70 dark:bg-slate-800" />
+                ))
+              : filteredSurahs.map((surah) => {
+                  const active = surah.chapter === currentChapter;
+                  return (
+                    <button
+                      key={surah.id}
+                      onClick={() => openSurah(surah.chapter)}
+                      title={surah.english}
+                      className={cn(
+                        "group flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition",
+                        active
+                          ? "border-emerald-700/20 bg-emerald-800 text-white shadow-sm"
+                          : "border-transparent text-slate-700 hover:border-emerald-800/10 hover:bg-emerald-50 dark:text-slate-200 dark:hover:bg-emerald-950/40",
+                        isCollapsed && "justify-center px-2",
+                      )}
+                    >
+                      <span className={cn("grid size-10 shrink-0 place-items-center rounded-lg text-sm font-bold", active ? "bg-white/15" : "bg-white shadow-xs dark:bg-slate-900")}>
+                        {surah.chapter}
+                      </span>
+                      {!isCollapsed && (
+                        <span className="min-w-0 flex-1">
+                          <span className="flex items-center justify-between gap-2">
+                            <span className="truncate text-sm font-semibold">{surah.english}</span>
+                            <span className="font-arabic text-lg" dir="rtl">{surah.arabic}</span>
+                          </span>
+                          <span className={cn("mt-0.5 block text-xs", active ? "text-emerald-100" : "text-slate-500 dark:text-slate-400")}>
+                            {surah.totalAyah} ayahs · {surah.revelation}
+                          </span>
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
 
-                return (
-                  <button
-                    key={index}
-                    onClick={() => handleSurahClick(index + 1)}
-                    className={cn(
-                      "w-full p-3 rounded-lg border transition-all duration-200",
-                      "hover:shadow-md hover:scale-[1.02] group",
-                      "text-left relative overflow-hidden",
-                      isActive
-                        ? "bg-linear-to-r from-teal-50 to-emerald-50 dark:from-teal-950 dark:to-emerald-950 border-teal-300 dark:border-teal-700 shadow-sm"
-                        : "bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 hover:border-teal-200 dark:hover:border-teal-800",
-                      isCollapsed && "p-2"
-                    )}
-                  >
-                    {/* Active Indicator */}
-                    {isActive && (
-                      <div className="absolute left-0 top-0 bottom-0 w-1 bg-linear-to-b from-teal-500 to-emerald-500"></div>
-                    )}
-
-                    {!isCollapsed ? (
-                      <div className="flex items-center gap-3">
-                        {/* Surah Number Badge */}
-                        <div
-                          className={cn(
-                            "shrink-0 w-10 h-10 rounded-lg flex items-center justify-center font-bold text-sm transition-colors",
-                            isActive
-                              ? "bg-linear-to-br from-teal-500 to-emerald-500 text-white shadow-md"
-                              : "bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 group-hover:bg-teal-50 dark:group-hover:bg-teal-950"
-                          )}
-                        >
-                          {index + 1}
-                        </div>
-
-                        {/* Surah Info */}
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center justify-between gap-2 mb-1">
-                            <h3
-                              className={cn(
-                                "font-semibold text-sm truncate transition-colors",
-                                isActive
-                                  ? "text-teal-700 dark:text-teal-300"
-                                  : "text-gray-900 dark:text-white group-hover:text-teal-600 dark:group-hover:text-teal-400"
-                              )}
-                            >
-                              {surah.surahName}
-                            </h3>
-                            <span
-                              className={`inline-block px-3 py-1 rounded-full text-xs font-semibold ${
-                                surah.revelationPlace.toLowerCase() === "mecca"
-                                  ? "bg-amber-100 text-amber-700 border border-amber-200"
-                                  : "bg-emerald-100 text-emerald-700 border border-emerald-200"
-                              }`}
-                            >
-                              {surah.revelationPlace}
-                            </span>
-                          </div>
-
-                          <div className="flex items-center justify-between gap-2">
-                            <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
-                              {surah.surahNameTranslation}
-                            </p>
-                            <span className="text-xs text-gray-400 dark:text-gray-500 shrink-0">
-                              {surah.totalAyah} verses
-                            </span>
-                          </div>
-
-                          {/* Arabic Name */}
-                          <p
-                            className="text-lg font-amiri text-gray-700 dark:text-gray-300 text-right mt-1"
-                            dir="rtl"
-                          >
-                            {surah.surahNameArabic}
-                          </p>
-                        </div>
-                      </div>
-                    ) : (
-                      // Collapsed View
-                      <div className="flex flex-col items-center gap-1">
-                        <div
-                          className={cn(
-                            "w-12 h-12 rounded-lg flex items-center justify-center font-bold transition-colors",
-                            isActive
-                              ? "bg-linear-to-br from-teal-500 to-emerald-500 text-white shadow-md"
-                              : "bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300"
-                          )}
-                        >
-                          {index + 1}
-                        </div>
-                        {isActive && (
-                          <div className="w-1.5 h-1.5 rounded-full bg-teal-500"></div>
-                        )}
-                      </div>
-                    )}
-                  </button>
-                );
-              })
-            ) : (
-              <div className="text-center py-8">
-                <Search className="w-12 h-12 mx-auto text-gray-300 dark:text-gray-600 mb-2" />
-                <p className="text-sm text-gray-500 dark:text-gray-400">
-                  No surahs found
-                </p>
-              </div>
+            {!isLoading && filteredSurahs.length === 0 && !isCollapsed && (
+              <p className="px-3 py-10 text-center text-sm text-slate-500">No Surahs match your search.</p>
             )}
           </div>
         </ScrollArea>

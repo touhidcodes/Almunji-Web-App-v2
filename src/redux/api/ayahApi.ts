@@ -6,6 +6,7 @@ import {
   TCreateAyahPayload,
   TUpdateAyahPayload,
 } from "@/types/ayah";
+import { TSurahReading } from "@/types/tafsir";
 import { tagTypes } from "../tags";
 import { baseServerApi } from "./baseApi";
 
@@ -68,7 +69,10 @@ export const ayahApi = baseServerApi.injectEndpoints({
     }),
 
     // Get Ayahs and their Tafsir by Surah ID
-    getAyahsAndTafsirBySurah: build.query<TApiResponse<TAyah[]>, string>({
+    getAyahsAndTafsirBySurah: build.query<
+      TApiResponse<TSurahReading>,
+      string
+    >({
       query: (surahId) => ({
         url: `/ayah/tafsir/${surahId}`,
         method: "GET",

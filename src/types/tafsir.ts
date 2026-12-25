@@ -45,22 +45,24 @@ export type TUpdateTafsirPayload = {
   tags?: string[];
 };
 
-export type TAyahWithTafsir = TAyah & {
-  surah?: {
+export type TAyahWithTafsir = Pick<
+  TAyah,
+  "id" | "number" | "arabic" | "transliteration" | "bangla" | "english"
+> & {
+  tafsir?: TTafsir | null;
+};
+
+export type TSurahReading = {
+  surah: {
     id: string;
     chapter: number;
+    totalAyah: number;
     arabic: string;
+    bangla?: string | null;
     english: string;
-    bangla: string;
-  } | null;
-  para?: {
-    id: string;
-    number: number;
-    arabic: string;
-    english: string;
-    bangla: string;
-  } | null;
-  tafsir?: TTafsir | null;
+  };
+  totalAyahs: number;
+  ayahs: TAyahWithTafsir[];
 };
 
 export type TPageMeta = {

@@ -1,342 +1,200 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useGetSingleSurahQuery } from "@/redux/api/surahApi";
 import { useGetAyahsAndTafsirBySurahQuery } from "@/redux/api/ayahApi";
+import { useGetAllSurahQuery } from "@/redux/api/surahApi";
 import { TAyahWithTafsir } from "@/types/tafsir";
+import { skipToken } from "@reduxjs/toolkit/query";
+import { AlertCircle, ArrowLeft, BookOpenText, Landmark, ScrollText } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
-import React from "react";
-import Navbar from "@/components/shared/Navbar/Navbar";
 
-// Full Surah Skeleton Loading Component
-const SurahPageSkeleton: React.FC = () => {
-  return (
-    <div className="min-h-screen relative">
-      <Navbar />
-      {/* BG dotted */}
-      <div className="absolute inset-0 -z-10 h-full w-full bg-white bg-[radial-gradient(#d7dae0_1.5px,transparent_1px)] [bg-size:16px_16px]">
-        <div className="absolute left-0 right-0 top-0 -z-10 m-auto h-[310px] w-[310px] rounded-full bg-teal-600 opacity-20 blur-[100px]"></div>
-      </div>
-
-      <div className="max-w-4xl mx-auto px-4 py-8">
-        {/* Header Skeleton */}
-        <div className="bg-gradient-to-r from-emerald-800 via-teal-800 to-cyan-900 text-white shadow-xl rounded-b-3xl p-6 md:p-8 mb-8 animate-pulse">
-          <div className="text-center space-y-4">
-            <div className="h-14 w-48 bg-white/20 rounded-2xl mx-auto mb-2" />
-            <div className="h-7 w-36 bg-white/20 rounded-lg mx-auto" />
-            <div className="flex justify-center gap-3">
-              <div className="h-5 w-24 bg-white/15 rounded-full" />
-              <div className="h-5 w-20 bg-white/15 rounded-full" />
-            </div>
-          </div>
+const ReaderSkeleton = () => (
+  <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+    <Skeleton className="mb-8 h-64 rounded-3xl" />
+    <div className="space-y-5">
+      {Array.from({ length: 5 }).map((_, index) => (
+        <div key={index} className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
+          <div className="mb-8 flex justify-between"><Skeleton className="size-10 rounded-xl" /><Skeleton className="h-5 w-24" /></div>
+          <Skeleton className="ml-auto h-9 w-full" />
+          <Skeleton className="mt-3 ml-auto h-9 w-4/5" />
+          <Skeleton className="mt-8 h-5 w-full" />
+          <Skeleton className="mt-2 h-5 w-3/4" />
         </div>
-
-        {/* Bismillah Skeleton */}
-        <div className="h-10 w-72 bg-emerald-200/50 rounded-full mx-auto mb-6 animate-pulse" />
-
-        {/* Ayah Card Skeletons */}
-        <div className="space-y-6">
-          {Array.from({ length: 5 }).map((_, index) => (
-            <div
-              key={index}
-              className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 space-y-4 animate-pulse"
-            >
-              <div className="flex items-center justify-between border-b border-gray-100 pb-4">
-                <div className="flex items-center gap-3">
-                  <Skeleton className="w-10 h-10 rounded-xl bg-emerald-100" />
-                  <Skeleton className="w-20 h-5" />
-                </div>
-                <Skeleton className="w-9 h-9 rounded-lg" />
-              </div>
-              <Skeleton className="h-9 w-full ml-auto rounded-lg" />
-              <Skeleton className="h-9 w-4/5 ml-auto rounded-lg" />
-              <div className="p-4 rounded-xl bg-slate-50 border-l-4 border-emerald-500 space-y-2">
-                <Skeleton className="h-5 w-full" />
-                <Skeleton className="h-5 w-3/4" />
-              </div>
-              <Skeleton className="h-4 w-full" />
-              <Skeleton className="h-4 w-2/3" />
-              <div className="pt-4 border-t border-gray-100">
-                <Skeleton className="h-4 w-full mb-2" />
-                <Skeleton className="h-4 w-3/4" />
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
+      ))}
     </div>
+  </div>
+);
+
+const TafsirBlock = ({ ayah }: { ayah: TAyahWithTafsir }) => {
+  const tafsir = ayah.tafsir;
+  if (!tafsir) return null;
+
+  const hasDetails = tafsir.detailBn || tafsir.detailEn;
+
+  return (
+    <section className="border-t border-amber-900/10 bg-amber-50/60 p-5 sm:p-7 dark:border-amber-100/10 dark:bg-amber-950/15">
+      <div className="mb-4 flex items-center gap-2 text-amber-900 dark:text-amber-200">
+        <span className="grid size-9 place-items-center rounded-xl bg-amber-100 dark:bg-amber-900/40">
+          <ScrollText className="size-4.5" />
+        </span>
+        <div>
+          <p className="text-xs font-bold uppercase tracking-[0.18em]">Tafsir</p>
+          {tafsir.heading && <h3 className="mt-0.5 font-semibold">{tafsir.heading}</h3>}
+        </div>
+      </div>
+
+      <div className="space-y-4 text-[length:var(--reader-font-size)] leading-8 text-slate-700 dark:text-slate-300">
+        {tafsir.summaryBn && (
+          <div>
+            <p className="mb-1 text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">বাংলা সারসংক্ষেপ</p>
+            <p>{tafsir.summaryBn}</p>
+          </div>
+        )}
+        {tafsir.summaryEn && (
+          <div>
+            <p className="mb-1 text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">English summary</p>
+            <p>{tafsir.summaryEn}</p>
+          </div>
+        )}
+
+        {hasDetails && (
+          <details className="group rounded-xl border border-amber-900/10 bg-white/80 dark:border-white/10 dark:bg-slate-900/70">
+            <summary className="cursor-pointer list-none px-4 py-3 text-sm font-semibold text-amber-900 marker:hidden dark:text-amber-200">
+              <span className="inline-flex items-center gap-2">
+                <span className="transition-transform group-open:rotate-90">›</span>
+                Read detailed tafsir
+              </span>
+            </summary>
+            <div className="space-y-5 border-t border-amber-900/10 px-4 py-4 dark:border-white/10">
+              {tafsir.detailBn && <p>{tafsir.detailBn}</p>}
+              {tafsir.detailEn && <p>{tafsir.detailEn}</p>}
+            </div>
+          </details>
+        )}
+
+        {(tafsir.scholar || tafsir.reference) && (
+          <div className="flex flex-wrap gap-x-6 gap-y-1 border-t border-amber-900/10 pt-3 text-xs text-slate-500 dark:border-white/10 dark:text-slate-400">
+            {tafsir.scholar && <span><strong className="text-slate-700 dark:text-slate-200">Scholar:</strong> {tafsir.scholar}</span>}
+            {tafsir.reference && <span><strong className="text-slate-700 dark:text-slate-200">Reference:</strong> {tafsir.reference}</span>}
+          </div>
+        )}
+      </div>
+    </section>
   );
 };
 
-const QuranChapterDisplay: React.FC = () => {
-  const params = useParams();
+const QuranChapterDisplay = () => {
+  const params = useParams<{ id: string }>();
   const router = useRouter();
-  const surahId = parseInt(params.id as string);
-  
-  // Fetch surah details from server API
-  const { data: surahData, isLoading: surahLoading, error: surahError } = useGetSingleSurahQuery(surahId.toString());
-  
-  // Fetch ayahs with tafsir from server API
-  const { data: ayahsData, isLoading: ayahsLoading, error: ayahsError } = useGetAyahsAndTafsirBySurahQuery(surahId.toString());
-  
-  const isLoading = surahLoading || ayahsLoading;
-  
-  const allAyahs = ayahsData?.data || [];
-  
-  const surah = surahData?.data;
-  const surahName = surah?.english || "Surah";
-  const surahNameArabic = surah?.arabic || "";
-  const surahNameTranslation = surah?.bangla || "";
-  const revelationPlace = surah?.revelation || "Mecca";
-  const totalAyah = surah?.totalAyah || allAyahs.length;
-  
-  // Handle empty data state
-  if (!isLoading && !surah && !ayahsData) {
+  const chapter = Number(params.id);
+  const validChapter = Number.isInteger(chapter) && chapter > 0;
+
+  const { data: surahListData, isLoading: isSurahListLoading, error: surahListError } = useGetAllSurahQuery();
+  const surah = surahListData?.data.find((item) => item.chapter === chapter);
+  const {
+    data: readingData,
+    isLoading: isReadingLoading,
+    error: readingError,
+  } = useGetAyahsAndTafsirBySurahQuery(surah?.id ?? skipToken);
+
+  if (isSurahListLoading || (surah && isReadingLoading)) return <ReaderSkeleton />;
+
+  if (!validChapter || surahListError || readingError || !surah) {
     return (
-      <div className="min-h-screen relative">
-        <Navbar />
-        <div className="absolute inset-0 -z-10 h-full w-full bg-white bg-[radial-gradient(#d7dae0_1.5px,transparent_1px)] [bg-size:16px_16px]">
-          <div className="absolute left-0 right-0 top-0 -z-10 m-auto h-[310px] w-[310px] rounded-full bg-teal-600 opacity-20 blur-[100px]"></div>
-        </div>
-        
-        <div className="max-w-4xl mx-auto px-4 py-20 text-center">
-          <div className="w-20 h-20 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto mb-6">
-            <svg className="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-          </div>
-          <h2 className="text-2xl font-bold text-gray-900 mb-2">Failed to Load Surah</h2>
-          <p className="text-gray-600 mb-6">Please try again later</p>
-          <button
-            onClick={() => router.push("/surahs")}
-            className="px-6 py-2.5 bg-teal-600 text-white rounded-full hover:bg-teal-700 transition-colors"
-          >
-            Back to Surahs
-          </button>
+      <div className="grid min-h-[70vh] place-items-center px-4">
+        <div className="max-w-md rounded-3xl border border-red-200 bg-white p-8 text-center shadow-sm dark:border-red-900/40 dark:bg-slate-900">
+          <AlertCircle className="mx-auto mb-4 size-12 text-red-500" />
+          <h1 className="text-2xl font-bold">Surah could not be loaded</h1>
+          <p className="mt-2 text-sm leading-6 text-slate-500 dark:text-slate-400">
+            This Surah is unavailable or the Quran server could not be reached.
+          </p>
+          <Button className="mt-6 rounded-xl bg-emerald-800 hover:bg-emerald-700" onClick={() => router.push("/surahs")}>
+            <ArrowLeft className="mr-2 size-4" /> Back to all Surahs
+          </Button>
         </div>
       </div>
     );
   }
-  
-  if (surahError || ayahsError) {
-    return (
-      <div className="min-h-screen relative">
-        <Navbar />
-        <div className="absolute inset-0 -z-10 h-full w-full bg-white bg-[radial-gradient(#d7dae0_1.5px,transparent_1px)] [bg-size:16px_16px]">
-          <div className="absolute left-0 right-0 top-0 -z-10 m-auto h-[310px] w-[310px] rounded-full bg-teal-600 opacity-20 blur-[100px]"></div>
-        </div>
-        
-        <div className="max-w-4xl mx-auto px-4 py-20 text-center">
-          <div className="w-20 h-20 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto mb-6">
-            <svg className="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-          </div>
-          <h2 className="text-2xl font-bold text-gray-900 mb-2">Error Loading Data</h2>
-          <p className="text-gray-600 mb-6">An error occurred while loading the surah. Please try again.</p>
-          <button
-            onClick={() => router.push("/surahs")}
-            className="px-6 py-2.5 bg-teal-600 text-white rounded-full hover:bg-teal-700 transition-colors"
-          >
-            Back to Surahs
-          </button>
-        </div>
-      </div>
-    );
-  }
-  
+
+  const ayahs = readingData?.data.ayahs ?? [];
+  const totalAyahs = readingData?.data.totalAyahs ?? surah.totalAyah;
+
   return (
-    <div className="relative min-h-screen pb-20">
-      <Navbar />
-      {/* BG dotted */}
-      <div className="absolute inset-0 -z-10 h-full w-full bg-white bg-[radial-gradient(#d7dae0_1.5px,transparent_1px)] [bg-size:16px_16px]">
-        <div className="absolute left-0 right-0 top-0 -z-10 m-auto h-[310px] w-[310px] rounded-full bg-teal-600 opacity-20 blur-[100px]"></div>
-      </div>
-      
-      <div className="max-w-4xl mx-auto px-4 py-8">
-        {/* Header Surah Banner Card */}
-        <div className="bg-gradient-to-r from-emerald-800 via-teal-800 to-cyan-900 text-white shadow-xl rounded-b-3xl p-6 md:p-8 mb-8">
-          <div className="text-center space-y-2">
-            <div className="text-5xl md:text-6xl font-arabic mb-3 drop-shadow-md text-amber-200">
-              {surahNameArabic}
-            </div>
-            <h1 className="text-3xl font-extrabold tracking-tight">{surahName}</h1>
-            <div className="flex items-center justify-center gap-2 flex-wrap text-sm text-emerald-100/90 pt-1">
-              <span>{surahNameTranslation}</span>
-              <span>•</span>
-              <span className="px-2.5 py-0.5 rounded-full bg-white/15 text-xs font-semibold uppercase tracking-wider">
-                {revelationPlace}
-              </span>
-              <span>•</span>
-              <span>{totalAyah} Verses</span>
-            </div>
-          </div>
-        </div>
-        
-        {/* Bismillah Header */}
-        {surahId !== 1 && surahId !== 9 && (
-          <div className="max-w-4xl mx-auto px-4 py-4 mb-8">
-            <div className="text-center text-3xl md:text-4xl font-arabic text-emerald-700 dark:text-emerald-400 drop-shadow-sm py-6 bg-white/80 dark:bg-gray-900/70 backdrop-blur-xs rounded-2xl border border-emerald-100 dark:border-emerald-900/50 shadow-2xs">
-              بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ
-            </div>
-          </div>
-        )}
-        
-        {/* Ayahs Display */}
-        <div className="space-y-6">
-          {isLoading ? (
-            Array.from({ length: 5 }).map((_, index) => (
-              <SurahPageSkeleton key={index} />
-            ))
-          ) : allAyahs.length > 0 ? (
-            allAyahs.map((ayah: TAyahWithTafsir, index: number) => (
-              <div
-                key={ayah.id}
-                className="bg-white rounded-2xl shadow-sm border border-gray-100 hover:shadow-md transition-all duration-300 overflow-hidden"
-              >
-                {/* Verse Header */}
-                <div className="p-6 border-b border-gray-100 dark:border-gray-800">
-                  <div className="flex items-center justify-between mb-5">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl flex items-center justify-center text-sm font-bold bg-gradient-to-br from-teal-500 to-emerald-600 text-white shadow-md">
-                        {ayah.number}
-                      </div>
-                      <div className="flex flex-col">
-                        <span className="text-xs font-semibold text-gray-700 dark:text-gray-300">
-                          Ayah {ayah.number}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                  
-                  {/* Arabic Text */}
-                  <div
-                    className="text-right mb-6 font-arabic leading-loose text-gray-900 dark:text-gray-100 select-text"
-                    style={{ fontSize: "18px", lineHeight: "2.2" }}
-                  >
-                    {ayah.arabic}
-                  </div>
-                  
-                  {/* Transliteration (if available) */}
-                  {ayah.transliteration && (
-                    <div className="text-left mb-4 leading-relaxed text-gray-600 dark:text-gray-400 italic text-sm bg-gray-50 dark:bg-gray-800/50 p-3 rounded-xl">
-                      {ayah.transliteration}
-                    </div>
-                  )}
-                  
-                  {/* Bengali Translation */}
-                  {ayah.bangla && (
-                    <div
-                      className="text-left mb-4 leading-relaxed text-gray-800 dark:text-gray-200 border-l-4 border-emerald-500 pl-4 py-2 bg-emerald-50/60 dark:bg-emerald-950/20 rounded-r-xl"
-                      style={{ fontSize: "16px" }}
-                    >
-                      {ayah.bangla}
-                    </div>
-                  )}
-                  
-                  {/* English Translation */}
-                  {ayah.english && (
-                    <div
-                      className="text-left leading-relaxed text-gray-600 dark:text-gray-400 italic pl-4"
-                      style={{ fontSize: "14px" }}
-                    >
-                      {ayah.english}
-                    </div>
-                  )}
-                </div>
-                
-                {/* Tafsir Section */}
-                {ayah.tafsir && (
-                  <div className="bg-gradient-to-br from-amber-50 to-emerald-50/30 dark:from-amber-950/20 dark:to-emerald-950/10 border-t border-gray-100 dark:border-gray-800 p-6">
-                    <div className="flex items-center gap-2 mb-4">
-                      <svg className="w-5 h-5 text-amber-600 dark:text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-                      </svg>
-                      <span className="text-sm font-bold text-amber-800 dark:text-amber-300 uppercase tracking-wider">
-                        Tafsir
-                      </span>
-                    </div>
-                    
-                    {ayah.tafsir.heading && (
-                      <h4 className="text-lg font-bold text-emerald-800 dark:text-emerald-300 mb-2">
-                        {ayah.tafsir.heading}
-                      </h4>
-                    )}
-                    
-                    <div className="space-y-2 text-sm">
-                      {ayah.tafsir.summaryBn && (
-                        <div className="mb-3">
-                          <p className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 mb-1">
-                            সারসংগ্রহ
-                          </p>
-                          <p className="text-gray-700 dark:text-gray-300 leading-relaxed">
-                            {ayah.tafsir.summaryBn}
-                          </p>
-                        </div>
-                      )}
-                      
-                      {ayah.tafsir.summaryEn && (
-                        <div className="mb-3">
-                          <p className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 mb-1">
-                            Summary
-                          </p>
-                          <p className="text-gray-600 dark:text-gray-400 leading-relaxed italic">
-                            {ayah.tafsir.summaryEn}
-                          </p>
-                        </div>
-                      )}
-                      
-                      {ayah.tafsir.detailBn && (
-                        <div className="mb-3 p-3 bg-white dark:bg-gray-900 rounded-xl border border-emerald-100 dark:border-emerald-900/30">
-                          <p className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 mb-2">
-                            বিস্তারিত
-                          </p>
-                          <p className="text-gray-700 dark:text-gray-300 leading-relaxed">
-                            {ayah.tafsir.detailBn}
-                          </p>
-                        </div>
-                      )}
-                      
-                      {ayah.tafsir.detailEn && (
-                        <div className="mb-3 p-3 bg-white dark:bg-gray-900 rounded-xl border border-emerald-100 dark:border-emerald-900/30">
-                          <p className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 mb-2">
-                            Details
-                          </p>
-                          <p className="text-gray-600 dark:text-gray-400 leading-relaxed italic">
-                            {ayah.tafsir.detailEn}
-                          </p>
-                        </div>
-                      )}
-                      
-                      {ayah.tafsir.scholar && (
-                        <p className="text-xs text-gray-500 dark:text-gray-400 mt-2 pt-2 border-t border-gray-200 dark:border-gray-700">
-                          <span className="font-semibold">Scholar:</span> {ayah.tafsir.scholar}
-                        </p>
-                      )}
-                      
-                      {ayah.tafsir.reference && (
-                        <p className="text-xs text-gray-500 dark:text-gray-400">
-                          <span className="font-semibold">Reference:</span> {ayah.tafsir.reference}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                )}
+    <div className="relative isolate min-h-full overflow-hidden">
+      <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-96 bg-[radial-gradient(circle_at_top,_rgba(16,185,129,0.16),_transparent_68%)]" />
+
+      <div className="mx-auto max-w-5xl px-4 py-7 sm:px-6 sm:py-10">
+        <header className="relative overflow-hidden rounded-3xl bg-[linear-gradient(135deg,#064e3b_0%,#0f766e_55%,#164e63_100%)] px-6 py-9 text-white shadow-xl shadow-emerald-950/15 sm:px-10 sm:py-12">
+          <div className="absolute -right-16 -top-16 size-56 rounded-full border border-white/10" />
+          <div className="absolute -bottom-24 -left-20 size-64 rounded-full border border-white/10" />
+          <div className="relative grid items-center gap-7 sm:grid-cols-[1fr_auto]">
+            <div>
+              <div className="mb-5 flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-emerald-100">
+                <span className="rounded-full bg-white/10 px-3 py-1.5">Surah {surah.chapter}</span>
+                <span className="rounded-full bg-white/10 px-3 py-1.5">{surah.revelation}</span>
+                <span className="rounded-full bg-white/10 px-3 py-1.5">{totalAyahs} ayahs</span>
               </div>
-            ))
-          ) : (
-            <div className="text-center py-12 bg-white rounded-xl shadow-sm">
-              <div className="text-gray-400 mb-2">
-                <svg className="w-16 h-16 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-                </svg>
-              </div>
-              <p className="text-gray-600 font-medium">
-                No ayah data available for this surah
-              </p>
+              <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{surah.english}</h1>
+              {surah.bangla && <p className="mt-2 text-lg text-emerald-100">{surah.bangla}</p>}
+            </div>
+            <p className="font-arabic text-5xl leading-loose text-amber-100 sm:text-6xl" dir="rtl">{surah.arabic}</p>
+          </div>
+          {surah.history && (
+            <div className="relative mt-7 flex gap-3 border-t border-white/15 pt-5 text-sm leading-6 text-emerald-50/90">
+              <Landmark className="mt-1 size-4 shrink-0 text-amber-200" />
+              <p>{surah.history}</p>
             </div>
           )}
-        </div>
+        </header>
+
+        {chapter !== 1 && chapter !== 9 && (
+          <div className="my-7 rounded-2xl border border-emerald-900/10 bg-white/80 px-5 py-6 text-center shadow-xs backdrop-blur dark:border-white/10 dark:bg-slate-900/80">
+            <p className="font-arabic text-3xl leading-loose text-emerald-900 sm:text-4xl dark:text-emerald-200" dir="rtl">
+              بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ
+            </p>
+          </div>
+        )}
+
+        {ayahs.length > 0 ? (
+          <div className="space-y-5">
+            {ayahs.map((ayah) => (
+              <article
+                key={ayah.id}
+                id={`ayah-${ayah.number}`}
+                className="scroll-mt-24 overflow-hidden rounded-2xl border border-emerald-950/10 bg-white shadow-sm transition-shadow hover:shadow-md dark:border-white/10 dark:bg-slate-900"
+              >
+                <div className="p-5 sm:p-8">
+                  <div className="mb-8 flex items-center justify-between gap-4">
+                    <span className="grid size-11 place-items-center rounded-xl bg-emerald-800 text-sm font-bold text-white shadow-sm">{ayah.number}</span>
+                    <span className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">Ayah {surah.chapter}:{ayah.number}</span>
+                  </div>
+
+                  <p
+                    className="font-arabic text-right text-slate-950 dark:text-white"
+                    dir="rtl"
+                    style={{ fontSize: "calc(var(--reader-font-size) + 17px)", lineHeight: 2.25 }}
+                  >
+                    {ayah.arabic}
+                  </p>
+
+                  <div className="mt-8 space-y-4 text-[length:var(--reader-font-size)] leading-8">
+                    {ayah.transliteration && <p className="italic text-slate-500 dark:text-slate-400">{ayah.transliteration}</p>}
+                    {ayah.bangla && <p className="border-l-3 border-emerald-600 pl-4 text-slate-800 dark:text-slate-200">{ayah.bangla}</p>}
+                    {ayah.english && <p className="text-slate-600 dark:text-slate-300">{ayah.english}</p>}
+                  </div>
+                </div>
+                <TafsirBlock ayah={ayah} />
+              </article>
+            ))}
+          </div>
+        ) : (
+          <div className="rounded-3xl border border-slate-200 bg-white px-6 py-16 text-center dark:border-slate-800 dark:bg-slate-900">
+            <BookOpenText className="mx-auto mb-4 size-12 text-slate-300 dark:text-slate-600" />
+            <h2 className="font-semibold">No ayahs are available yet</h2>
+            <p className="mt-1 text-sm text-slate-500">Ayahs added to your Almunji server will appear here.</p>
+          </div>
+        )}
       </div>
     </div>
   );
